@@ -653,6 +653,23 @@ void main() {
     });
   });
 
+  group('contrat partagé', () {
+    test('un achat modifié garde les champs ajoutés par le budget', () {
+      s.ensureDefaultSections();
+      seedBudget();
+      final a = add('חלב', 'shop_sec_food');
+      s.markBought(a, store: 'רמי לוי', agorot: 500);
+      final iid = s.budgetItemOf(a)!;
+      s.acknowledge(Map.of(s.outbox));
+      s.applyRemote('items', iid, {...s.docs['items']![iid]!, 'champBudget': 'x', 'updatedAt': '2026-11-29T00:00:00Z'});
+      s.updateProduct(a, agorot: 700);
+      expect(s.docs['items']![iid]!['champBudget'], 'x');
+      expect(s.outbox['items/$iid']!['champBudget'], 'x');
+      expect(s.outbox['items/$iid']!.containsKey('updatedAt'), isFalse);
+      expect(s.docs['items']![iid]!['agorot'], 700);
+    });
+  });
+
   group('photos', () {
     test('ajout, lecture, remplacement et suppression de la photo', () {
       s.ensureDefaultSections();

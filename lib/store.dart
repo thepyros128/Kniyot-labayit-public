@@ -17,10 +17,13 @@
 ///   items/shop_<produit>_<n>  achat envoyé dans le מחשבון du budget (un par achat) :
 ///                        ym, categoryId, day, note, agorot, deleted, source='courses', store
 ///                        (catégorie au nom du magasin si elle existe, sinon celle de la section)
-/// L'application de budget ignore les documents settings dont le type n'est pas
-/// 'tab' : elle n'est pas gênée par les courses. Les collections categories et
-/// entries du budget sont seulement lues (sauf la reprise d'un montant déjà
-/// saisi, voir [_prepareBudget]).
+/// Contrat partagé avec l'application de budget : voir FORMAT_PARTAGE.md.
+/// Dans settings, le budget lit les documents 'tab' et 'labels' (les siens), la
+/// liste des magasins (type 'shop_store', écrite par les deux applications) et le
+/// champ store des 'shop_product' ; il ignore les autres types des courses. Les
+/// collections categories et entries du budget sont seulement lues (sauf la
+/// reprise d'un montant déjà saisi, voir [_prepareBudget]). Toute modification
+/// d'un document garde ses autres champs ({...ancien, changement}).
 /// Une suppression est un document marqué deleted=true, pour que les autres
 /// appareils l'apprennent. Chaque modification locale attend dans la « file
 /// d'envoi » (outbox) jusqu'à ce que le serveur l'ait reçue.
@@ -625,7 +628,7 @@ class ShopStore extends ChangeNotifier {
     final used = _settingsOfType('shop_product').any((e) => e.value['imageId'] == imageId);
     final img = docs['settings']![imageId];
     if (!used && img != null && img['deleted'] != true) {
-      _put('settings', imageId, {'type': 'shop_image', 'data': '', 'deleted': true}, notify: false);
+      _put('settings', imageId, {...img, 'type': 'shop_image', 'data': '', 'deleted': true}, notify: false);
     }
   }
 
@@ -819,7 +822,9 @@ class ShopStore extends ChangeNotifier {
     final store = ((d['store'] ?? '') as String).trim();
     final note = store.isEmpty ? name : '$name – $store';
     _prepareBudget(ym, cat.id);
+    final current = docs['items']![itemId];
     _put('items', itemId, {
+      ...?current,
       'ym': ym,
       'categoryId': cat.id,
       'day': day,
@@ -844,7 +849,8 @@ class ShopStore extends ChangeNotifier {
     if (amount == null) return;
     _put('items', newId(), {'ym': ym, 'categoryId': categoryId, 'day': null, 'note': t('b_previous'),
       'agorot': amount, 'deleted': false}, notify: false);
-    _put('entries', entryId, {'ym': ym, 'categoryId': categoryId, 'agorot': null, 'deleted': false}, notify: false);
+    _put('entries', entryId, {...entry, 'ym': ym, 'categoryId': categoryId, 'agorot': null, 'deleted': false},
+        notify: false);
   }
 
   /// Total envoyé au budget pour un mois ('AAAA-MM'), toutes sections confondues.
