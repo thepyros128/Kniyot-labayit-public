@@ -1,0 +1,47 @@
+name: android
+
+# Vérification publique : analyse, tests et fabrication d'un APK de test
+# (sans configuration Firebase ni clé de signature : aucun secret dans ce dépôt).
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Fabrication
+        run: ci/build_android.sh
+      - name: Journal dans la branche ci-logs
+        if: always() && github.event_name == 'push'
+        run: |
+          cp -r ci-out /tmp/ci-out
+          git config user.name "ci"
+          git config user.email "ci@users.noreply.github.com"
+          git checkout --orphan logs-tmp
+          git rm -rf -q --cached . || true
+          git clean -fdxq || true
+          rm -rf ./* .github || true
+          mkdir -p latest
+          cp /tmp/ci-out/* latest/
+          echo "commit source: ${GITHUB_SHA}  run: ${GITHUB_RUN_NUMBER}" > latest/info.txt
+          git add latest
+          git commit -q -m "journal run ${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7})"
+          git push -f -q origin HEAD:ci-logs
+      - name: Échec si la fabrication a échoué
+        run: test "$(cat /tmp/ci-out/failed 2>/dev/null || cat ci-out/failed 2>/dev/null || echo 1)" = "0"

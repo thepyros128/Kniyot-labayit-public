@@ -1,0 +1,26 @@
+# Généré par Flutter / la fabrication
+.dart_tool/
+.packages
+build/
+ci-out/
+.flutter-plugins
+.flutter-plugins-dependencies
+pubspec.lock
+android/
+windows/
+ios/
+linux/
+macos/
+web/
+*.iml
+.idea/
+
+# Secrets : jamais dans le dépôt public
+ci/key.properties
+ci/*.jks
+*.jks
+*.keystore
+key.properties
+google-services.json
+.env
+*.env

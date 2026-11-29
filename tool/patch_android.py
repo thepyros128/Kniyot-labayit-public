@@ -1,0 +1,101 @@
+"""Ajustements Android après `flutter create` : nom hébreu, accès Internet,
+signature avec la clé fixe (sinon le téléphone refuserait les mises à jour)."""
+import re
+import shutil
+import sys
+from pathlib import Path
+
+OFFLINE = False
+
+root = Path(__file__).resolve().parent.parent
+android = root / "android"
+manifest = android / "app" / "src" / "main" / "AndroidManifest.xml"
+m = manifest.read_text(encoding="utf-8")
+m = re.sub(r'android:label="[^"]*"', 'android:label="קניות לבית"', m, count=1)
+if OFFLINE:
+    m = re.sub(r'\s*<uses-permission android:name="android.permission.INTERNET"\s*/>', "", m)
+elif "android.permission.INTERNET" not in m:
+    m = m.replace("<application", '<uses-permission android:name="android.permission.INTERNET"/>\n    <application', 1)
+manifest.write_text(m, encoding="utf-8")
+
+for gradle in (android / "app" / "build.gradle.kts", android / "app" / "build.gradle"):
+    if gradle.exists():
+        g = gradle.read_text(encoding="utf-8")
+        new_id = "com.nihoul.courses"
+        g = re.sub(r'applicationId\s*=?\s*"[^"]+"',
+                   (f'applicationId = "{new_id}"' if gradle.suffix == ".kts" else f'applicationId "{new_id}"'), g)
+        gradle.write_text(g, encoding="utf-8")
+
+# Signature : seulement si la clé est présente (elle n'est jamais dans le dépôt public).
+# Sans clé, l'APK de version est signé avec la clé de débogage.
+if (root / "ci" / "key.properties").exists() and (root / "ci" / "upload-keystore.jks").exists():
+    shutil.copy(root / "ci" / "upload-keystore.jks", android / "app" / "upload-keystore.jks")
+    shutil.copy(root / "ci" / "key.properties", android / "key.properties")
+
+    kts = android / "app" / "build.gradle.kts"
+    groovy = android / "app" / "build.gradle"
+    if kts.exists():
+        g = kts.read_text(encoding="utf-8")
+        if "keystoreProperties" not in g:
+            g = ("import java.util.Properties\nimport java.io.FileInputStream\n\n" + g)
+            g = g.replace("android {", '''val keystoreProperties = Properties()
+    val keystorePropertiesFile = rootProject.file("key.properties")
+    if (keystorePropertiesFile.exists()) {
+        keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+    }
+
+    android {
+        signingConfigs {
+            create("release") {
+                keyAlias = keystoreProperties["keyAlias"] as String
+                keyPassword = keystoreProperties["keyPassword"] as String
+                storeFile = file(keystoreProperties["storeFile"] as String)
+                storePassword = keystoreProperties["storePassword"] as String
+            }
+        }''', 1)
+            g = g.replace('signingConfig = signingConfigs.getByName("debug")',
+                          'signingConfig = signingConfigs.getByName("release")')
+        kts.write_text(g, encoding="utf-8")
+        print("build.gradle.kts modifié")
+    elif groovy.exists():
+        g = groovy.read_text(encoding="utf-8")
+        if "keystoreProperties" not in g:
+            g = g.replace("android {", '''def keystoreProperties = new Properties()
+    def keystorePropertiesFile = rootProject.file('key.properties')
+    if (keystorePropertiesFile.exists()) {
+        keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+    }
+
+    android {
+        signingConfigs {
+            release {
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+                storeFile file(keystoreProperties['storeFile'])
+                storePassword keystoreProperties['storePassword']
+            }
+        }''', 1)
+            g = g.replace("signingConfig signingConfigs.debug", "signingConfig signingConfigs.release")
+        groovy.write_text(g, encoding="utf-8")
+        print("build.gradle modifié")
+    else:
+        raise SystemExit("fichier build.gradle introuvable")
+    print(m[:0] + "manifeste modifié")
+else:
+    print("pas de clé de signature (ci/key.properties) : signature de débogage")
+
+# Analyse « lintVital » désactivée : elle plante sur le module image_picker (bogue de lint),
+# sans rapport avec l'application.
+for rootgradle in (android / "build.gradle.kts", android / "build.gradle"):
+    if rootgradle.exists():
+        g = rootgradle.read_text(encoding="utf-8")
+        if "lintVital" not in g:
+            g += """
+
+subprojects {
+    tasks.matching { it.name.startsWith("lintVital") }.configureEach { enabled = false }
+}
+"""
+            rootgradle.write_text(g, encoding="utf-8")
+            print("lintVital désactivé dans", rootgradle.name)
+        break
