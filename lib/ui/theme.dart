@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Couleurs de l'application (thème clair / sombre), mêmes teintes que la version PC.
+/// App colours (light / dark theme), same shades as the PC version.
 class Pal {
   const Pal({
     required this.accent,

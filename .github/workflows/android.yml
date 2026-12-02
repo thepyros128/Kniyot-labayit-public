@@ -1,7 +1,7 @@
 name: android
 
-# Vérification publique : analyse, tests et fabrication d'un APK de test
-# (sans configuration Firebase ni clé de signature : aucun secret dans ce dépôt).
+# Public check: analysis, tests and build of a test APK
+# (no Firebase configuration or signing key: no secret in this repository).
 on:
   push:
     branches: [main]
@@ -25,9 +25,9 @@ jobs:
         with:
           channel: stable
           cache: true
-      - name: Fabrication
+      - name: Build
         run: ci/build_android.sh
-      - name: Journal dans la branche ci-logs
+      - name: Log to the ci-logs branch
         if: always() && github.event_name == 'push'
         run: |
           cp -r ci-out /tmp/ci-out
@@ -43,5 +43,5 @@ jobs:
           git add latest
           git commit -q -m "journal run ${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7})"
           git push -f -q origin HEAD:ci-logs
-      - name: Échec si la fabrication a échoué
+      - name: Fail if the build failed
         run: test "$(cat /tmp/ci-out/failed 2>/dev/null || cat ci-out/failed 2>/dev/null || echo 1)" = "0"

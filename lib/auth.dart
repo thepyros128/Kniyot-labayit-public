@@ -1,4 +1,4 @@
-/// Connexion par e-mail et mot de passe (Firebase Authentication, API REST).
+/// Sign-in by e-mail and password (Firebase Authentication, REST API).
 library;
 
 import 'dart:convert';
@@ -125,7 +125,7 @@ class AuthService extends ChangeNotifier {
     if (users.isNotEmpty) emailVerified = (users.first as Map)['emailVerified'] == true;
   }
 
-  /// Après avoir cliqué sur le lien du courriel : nouveau jeton (avec la mention « vérifié »).
+  /// After clicking the link in the e-mail: new token (with the "verified" flag).
   Future<bool> recheckVerification() async {
     await _refresh();
     await _lookup();
@@ -142,7 +142,7 @@ class AuthService extends ChangeNotifier {
     _takeTokens(d);
   }
 
-  /// Jeton valide pour Firestore (renouvelé automatiquement).
+  /// Token valid for Firestore (renewed automatically).
   Future<String> idToken({bool forceRefresh = false}) async {
     if (forceRefresh || _idToken == null || _expiry == null || DateTime.now().isAfter(_expiry!)) {
       await _refresh();

@@ -8,7 +8,7 @@ import 'widgets.dart';
 
 const _defaultChoice = '__default';
 
-/// Gestion des sections : ordre, nom, icône, catégorie du budget, ajout, suppression.
+/// Section management: order, name, icon, budget category, adding, deleting.
 class SectionsPage extends StatelessWidget {
   const SectionsPage({super.key, required this.store});
   final ShopStore store;

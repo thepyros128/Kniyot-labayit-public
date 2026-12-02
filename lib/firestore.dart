@@ -1,5 +1,5 @@
-/// Accès à Cloud Firestore par son API REST (fonctionne de la même façon sur
-/// Android et Windows, sans module natif).
+/// Access to Cloud Firestore through its REST API (works the same way on
+/// Android and Windows, without a native module).
 library;
 
 import 'dart:convert';
@@ -25,13 +25,13 @@ class RemoteDoc {
   RemoteDoc(this.collection, this.id, this.fields, this.updatedAt);
 }
 
-/// Interface (remplacée par une fausse base dans les tests).
+/// Interface (replaced by a fake database in the tests).
 abstract class RemoteStore {
   Future<void> commit(Map<String, Map<String, dynamic>> writes);
   Future<List<RemoteDoc>> changedSince(String collection, String? sinceIso);
 }
 
-// ------------------------------------------------------------- encodage
+// ------------------------------------------------------------- encoding
 Map<String, dynamic> encodeValue(dynamic v) {
   if (v == null) return {'nullValue': null};
   if (v is bool) return {'booleanValue': v};
@@ -48,7 +48,7 @@ Map<String, dynamic> encodeValue(dynamic v) {
       'arrayValue': {'values': v.map(encodeValue).toList()}
     };
   }
-  throw ArgumentError('type non pris en charge : ${v.runtimeType}');
+  throw ArgumentError('unsupported type: ${v.runtimeType}');
 }
 
 dynamic decodeValue(Map<String, dynamic> v) {
@@ -72,7 +72,7 @@ dynamic decodeValue(Map<String, dynamic> v) {
 Map<String, dynamic> decodeFields(Map<String, dynamic>? fields) =>
     (fields ?? {}).map((k, v) => MapEntry(k, decodeValue(Map<String, dynamic>.from(v as Map))));
 
-// ------------------------------------------------------------- client REST
+// ------------------------------------------------------------- REST client
 class FirestoreRest implements RemoteStore {
   FirestoreRest({
     required this.projectId,
@@ -98,7 +98,7 @@ class FirestoreRest implements RemoteStore {
               headers: {'Authorization': 'Bearer $tok', 'Content-Type': 'application/json'},
               body: jsonEncode(body))
           .timeout(const Duration(seconds: 30));
-      if (r.statusCode == 401 && attempt == 0) continue; // jeton expiré : on le renouvelle
+      if (r.statusCode == 401 && attempt == 0) continue; // token expired: renew it
       if (r.statusCode >= 200 && r.statusCode < 300) {
         return r.body.isEmpty ? null : jsonDecode(utf8.decode(r.bodyBytes));
       }
@@ -110,11 +110,11 @@ class FirestoreRest implements RemoteStore {
       } catch (_) {}
       throw FirestoreError(r.statusCode, code, msg);
     }
-    throw FirestoreError(401, 'UNAUTHENTICATED', 'jeton refusé');
+    throw FirestoreError(401, 'UNAUTHENTICATED', 'token refused');
   }
 
-  /// Écrit les documents (chemin "collection/id" -> champs) ; la date de
-  /// modification est posée par le serveur.
+  /// Writes the documents (path "collection/id" -> fields); the modification
+  /// date is set by the server.
   @override
   Future<void> commit(Map<String, Map<String, dynamic>> writes) async {
     final entries = writes.entries.toList();

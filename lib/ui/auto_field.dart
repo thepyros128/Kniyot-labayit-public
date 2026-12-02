@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'widgets.dart';
 
-/// Champ de texte avec suggestions (noms de produits, magasins…).
+/// Text field with suggestions (product names, stores...).
 class AutoField extends StatefulWidget {
   const AutoField({
     super.key,

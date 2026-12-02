@@ -6,7 +6,7 @@ import 'package:courses_mobile/sync.dart';
 import 'package:courses_mobile/texts.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Fausse base Firestore : horodatage serveur croissant, requêtes « modifiés depuis ».
+/// Fake Firestore database: increasing server timestamp, "modified since" queries.
 class FakeRemote implements RemoteStore {
   final Map<String, Map<String, Map<String, dynamic>>> data = {};
   var _clock = 0;
@@ -16,7 +16,7 @@ class FakeRemote implements RemoteStore {
 
   @override
   Future<void> commit(Map<String, Map<String, dynamic>> writes) async {
-    if (offline) throw FirestoreError(0, 'UNAVAILABLE', 'hors ligne');
+    if (offline) throw FirestoreError(0, 'UNAVAILABLE', 'offline');
     final ts = _now();
     writes.forEach((path, fields) {
       final i = path.indexOf('/');
@@ -26,7 +26,7 @@ class FakeRemote implements RemoteStore {
 
   @override
   Future<List<RemoteDoc>> changedSince(String collection, String? sinceIso) async {
-    if (offline) throw FirestoreError(0, 'UNAVAILABLE', 'hors ligne');
+    if (offline) throw FirestoreError(0, 'UNAVAILABLE', 'offline');
     final since = sinceIso == null ? null : DateTime.parse(sinceIso);
     final out = <RemoteDoc>[];
     (data[collection] ?? {}).forEach((id, f) {
@@ -40,7 +40,7 @@ class FakeRemote implements RemoteStore {
 
 const shopCat = 'def_exp_05';
 
-/// Remote contenant déjà les catégories du budget (créées par l'application de budget).
+/// Remote that already contains the budget categories (created by the budget app).
 FakeRemote budgetRemote() {
   final r = FakeRemote();
   r.data['categories'] = {
@@ -87,7 +87,7 @@ void main() {
     sb.dispose();
   });
 
-  test('premier appareil : sections par défaut créées une seule fois', () async {
+  test('first device: default sections created only once', () async {
     await sa.syncNow();
     expect(sa.state, SyncState.idle);
     expect(a.initialSyncDone, isTrue);
@@ -102,7 +102,7 @@ void main() {
     expect(snapshot(remote.data['settings']).keys.toSet(), before.keys.toSet());
   });
 
-  test('deuxième appareil : reçoit les sections sans doublon', () async {
+  test('second device: receives the sections without duplicates', () async {
     await sa.syncNow();
     await sb.syncNow();
     expect(sectionDocs(remote), defaultSections.length);
@@ -114,7 +114,7 @@ void main() {
     expect(a.sections().length, defaultSections.length);
   });
 
-  test('section supprimée sur A : B ne recrée pas de sections', () async {
+  test('section deleted on A: B does not recreate sections', () async {
     await sa.syncNow();
     for (final s in a.sections()) {
       a.deleteSection(s.id);
@@ -122,11 +122,11 @@ void main() {
     await sa.syncNow();
     await sb.syncNow();
     expect(b.sections(), isEmpty);
-    expect(sectionDocs(remote), defaultSections.length); // documents marqués supprimés
+    expect(sectionDocs(remote), defaultSections.length); // documents marked deleted
     expect(remote.data['settings']!.values.every((d) => d['deleted'] == true), isTrue);
   });
 
-  test('produit ajouté sur A apparaît sur B', () async {
+  test('product added on A appears on B', () async {
     await sa.syncNow();
     await sb.syncNow();
     final id = a.addProduct('חלב', 'shop_sec_food', qty: '2', store: 'שופרסל', agorot: 650);
@@ -140,7 +140,7 @@ void main() {
     expect(b.toBuyCount, 1);
   });
 
-  test('achat marqué sur B : items/shop_<id>_<n> envoyé au remote, A le reçoit', () async {
+  test('purchase marked on B: items/shop_<id>_<n> sent to the remote, A receives it', () async {
     await sa.syncNow();
     final id = a.addProduct('חלב', 'shop_sec_food', store: 'שופרסל', agorot: 1250);
     await sa.syncNow();
@@ -166,7 +166,7 @@ void main() {
     expect(a.budgetAmountOf(id), 1250);
     expect(a.budgetTotal('2026-11'), 1250);
 
-    // coche annulée sur A : l'achat est marqué supprimé sur le remote
+    // check-off cancelled on A: the purchase is marked deleted on the remote
     a.undoBought(id);
     await sa.syncNow();
     expect(remote.data['items']![iid]!['deleted'], isTrue);
@@ -174,7 +174,7 @@ void main() {
     expect(b.budgetAmountOf(id), isNull);
     expect(b.productById(id)!.bought, isFalse);
 
-    // racheté puis remis dans la liste : la dépense reste dans le budget
+    // bought again then put back in the list: the expense stays in the budget
     b.markBought(id, date: '2026-11-22');
     b.restore(id);
     await sb.syncNow();
@@ -182,7 +182,7 @@ void main() {
     expect(remote.data['items']!.values.where((d) => d['deleted'] != true).length, 1);
   });
 
-  test('la synchro ne crée jamais de catégories du budget', () async {
+  test('the sync never creates budget categories', () async {
     final before = snapshot(remote.data['categories']);
     await sa.syncNow();
     await sb.syncNow();
@@ -195,7 +195,7 @@ void main() {
     expect(b.docs['categories']!.keys.toSet(), before.keys.toSet());
   });
 
-  test('budget sans catégories : aucune catégorie créée, achat non envoyé', () async {
+  test('budget without categories: no category created, purchase not sent', () async {
     remote.data.remove('categories');
     await sa.syncNow();
     final id = a.addProduct('חלב', 'shop_sec_food', agorot: 500);
@@ -206,7 +206,7 @@ void main() {
     expect(sectionDocs(remote), defaultSections.length);
   });
 
-  test('montant saisi à la main dans le budget : repris puis case vidée sur le remote', () async {
+  test('amount entered by hand in the budget: carried over then cell emptied on the remote', () async {
     remote.data['entries'] = {
       '2026-11_$shopCat': {
         'ym': '2026-11',
@@ -226,7 +226,7 @@ void main() {
     expect(remote.data['entries']!['2026-11_$shopCat']!['agorot'], isNull);
   });
 
-  test('sans Internet : la file d\'envoi est gardée, envoyée au retour', () async {
+  test('without Internet: the outbox is kept, sent when back online', () async {
     await sa.syncNow();
     await sb.syncNow();
     final id = a.addProduct('חלב', 'shop_sec_food', agorot: 900);
@@ -241,10 +241,10 @@ void main() {
     expect(sa.hasPending, isTrue);
     expect(snapshot(remote.data['settings']), settingsBefore);
     expect(remote.data['items'], isNull);
-    // le produit est visible localement malgré tout
+    // the product is still visible locally
     expect(a.productById(id)!.bought, isTrue);
 
-    // une modification de plus hors ligne
+    // one more change while offline
     a.updateProduct(id, agorot: 1100);
     await sa.syncNow();
     expect(a.outbox.containsKey('items/$iid'), isTrue);
@@ -261,8 +261,8 @@ void main() {
     expect(b.budgetAmountOf(id), 1100);
   });
 
-  test('premier démarrage hors ligne : pas de sections créées avant d\'avoir lu le serveur', () async {
-    // un autre appareil a déjà créé les sections
+  test('first start offline: no sections created before the server has been read', () async {
+    // another device has already created the sections
     await sb.syncNow();
     remote.offline = true;
     await sa.syncNow();

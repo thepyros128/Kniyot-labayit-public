@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Icône d'une section à partir de sa clé (voir sectionIcons dans texts.dart).
+/// Icon of a section from its key (see sectionIcons in texts.dart).
 IconData sectionIcon(String key) {
   switch (key) {
     case 'food':

@@ -9,7 +9,7 @@ import 'section_card.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
-/// Onglet « נקנו » : produits achetés, groupés par date d'achat.
+/// "נקנו" tab: products bought, grouped by purchase date.
 class BoughtPage extends StatelessWidget {
   const BoughtPage({super.key, required this.store});
   final ShopStore store;
@@ -144,7 +144,7 @@ class BoughtPage extends StatelessWidget {
   }
 }
 
-/// Modification d'un achat : magasin, prix et date (le budget est mis à jour aussi).
+/// Editing a purchase: store, price and date (the budget is updated too).
 class _EditBoughtDialog extends StatefulWidget {
   const _EditBoughtDialog({required this.store, required this.product});
   final ShopStore store;

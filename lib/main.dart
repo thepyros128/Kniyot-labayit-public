@@ -48,8 +48,8 @@ class CoursesApp extends StatelessWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      // Mise en page de gauche à droite (textes et montants alignés à gauche) ;
-      // chaque texte hébreu garde son ordre de lecture (voir HText).
+      // Left-to-right layout (texts and amounts aligned to the left);
+      // each Hebrew text keeps its own reading order (see HText).
       builder: (context, child) => Directionality(textDirection: TextDirection.ltr, child: child!),
       theme: buildTheme(Brightness.light),
       darkTheme: buildTheme(Brightness.dark),
@@ -59,7 +59,7 @@ class CoursesApp extends StatelessWidget {
   }
 }
 
-/// Choisit l'écran : connexion, confirmation de l'adresse, ou liste de courses.
+/// Chooses the screen: sign-in, e-mail confirmation, or shopping list.
 class Root extends StatelessWidget {
   const Root({super.key, required this.store, required this.auth, required this.theme});
   final ShopStore store;

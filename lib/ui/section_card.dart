@@ -6,7 +6,7 @@ import 'icons.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
-/// Sections repliées pour un onglet (clé de [ShopStore.local]).
+/// Collapsed sections for a tab (key of [ShopStore.local]).
 Set<String> collapsedSections(ShopStore store, String key) {
   final raw = store.local[key];
   return raw is List ? raw.map((e) => e.toString()).toSet() : <String>{};
@@ -18,13 +18,13 @@ void toggleCollapsedSection(ShopStore store, String key, String id) {
   store.setLocal(key, s.toList());
 }
 
-/// Id de la section d'affichage : une section disparue -> la première.
+/// Id of the section to display: a vanished section -> the first one.
 String displaySectionId(List<Section> sections, String sectionId) {
   if (sections.isEmpty) return sectionId;
   return sections.any((s) => s.id == sectionId) ? sectionId : sections.first.id;
 }
 
-/// Carte d'une section (icône, nom, compteur, repli) partagée par les 3 onglets.
+/// Card of a section (icon, name, counter, collapse) shared by the 3 tabs.
 class SectionCard extends StatelessWidget {
   const SectionCard({
     super.key,
@@ -42,13 +42,13 @@ class SectionCard extends StatelessWidget {
   final bool collapsed;
   final VoidCallback onToggle;
 
-  /// Lignes affichées sous l'en-tête quand la carte est dépliée.
+  /// Rows shown under the header when the card is expanded.
   final List<Widget> children;
 
-  /// Widgets avant le compteur (ex. total dépensé).
+  /// Widgets before the counter (e.g. total spent).
   final List<Widget> badges;
 
-  /// Widgets après le compteur (ex. bouton « + »).
+  /// Widgets after the counter (e.g. "+" button).
   final List<Widget> actions;
   final bool emptyHint;
 

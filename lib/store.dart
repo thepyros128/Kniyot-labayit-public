@@ -1,32 +1,37 @@
-/// Données de la liste de courses, conservées sur l'appareil et synchronisées.
+/// Shopping-list data, kept on the device and synchronised.
 ///
-/// Tout est rangé dans le budget partagé budgets/main (mêmes règles Firestore
-/// que l'application de budget, aucun réglage à changer) :
+/// Everything is stored in the shared budget budgets/main (same Firestore rules
+/// as the budget app, nothing to change):
 ///   settings/shop_sec_*  type='shop_section' : name, icon, order,
-///                        budgetCat (null = « קניות » ; '' = pas d'envoi ; sinon id
-///                        d'une catégorie du budget), deleted
+///                        budgetCat (null = "קניות" ; '' = do not send ; otherwise the id
+///                        of a budget category), deleted
 ///   settings/shop_p_*    type='shop_product' : name, sectionId, qty, note, store,
-///                        agorot (prix total, ou null), status ('list'|'done'),
-///                        createdAt, boughtAt ('AAAA-MM-JJ'), budgetItemId, imageId, deleted
-///   settings/shop_img_*  type='shop_image' : data (photo JPEG en base64, petite), deleted
-///   settings/shop_h_*    historique des achats, type='shop_history' : productId, name,
+///                        agorot (total price, or null), status ('list'|'done'),
+///                        createdAt, boughtAt ('YYYY-MM-DD'), budgetItemId, imageId, deleted
+///   settings/shop_img_*  type='shop_image' : data (JPEG photo in base64, small), deleted
+///   settings/shop_h_*    purchase history, type='shop_history' : productId, name,
 ///                        sectionId, store, agorot, date, imageId, createdAt, deleted
-///                        (gardé même si le produit est remis dans la liste ou supprimé)
-///   settings/store_*     liste des magasins partagée avec le budget :
+///                        (kept even if the product is put back in the list or deleted)
+///   settings/shop_rcpt_* receipt read from a photo, type='shop_receipt' : store, date,
+///                        total (agorot, as printed), created / matched (product ids),
+///                        budgetItems (budget category -> purchase id), createdAt, deleted
+///   items/shop_rcpt<id>_<n> one budget line per receipt and per budget category
+///                        (same fields as the other shopping purchases ; note 'קבלה – store')
+///   settings/store_*     list of stores shared with the budget :
 ///                        type='shop_store', name, order, deleted
-///   items/shop_<produit>_<n>  achat envoyé dans le מחשבון du budget (un par achat) :
+///   items/shop_<product>_<n>  purchase sent to the budget's calculator (one per purchase) :
 ///                        ym, categoryId, day, note, agorot, deleted, source='courses', store
-///                        (catégorie au nom du magasin si elle existe, sinon celle de la section)
-/// Contrat partagé avec l'application de budget : voir FORMAT_PARTAGE.md.
-/// Dans settings, le budget lit les documents 'tab' et 'labels' (les siens), la
-/// liste des magasins (type 'shop_store', écrite par les deux applications) et le
-/// champ store des 'shop_product' ; il ignore les autres types des courses. Les
-/// collections categories et entries du budget sont seulement lues (sauf la
-/// reprise d'un montant déjà saisi, voir [_prepareBudget]). Toute modification
-/// d'un document garde ses autres champs ({...ancien, changement}).
-/// Une suppression est un document marqué deleted=true, pour que les autres
-/// appareils l'apprennent. Chaque modification locale attend dans la « file
-/// d'envoi » (outbox) jusqu'à ce que le serveur l'ait reçue.
+///                        (category named after the store if it exists, otherwise the section's)
+/// Contract shared with the budget app: see SHARED_FORMAT.md.
+/// In settings, the budget reads the 'tab' and 'labels' documents (its own), the
+/// list of stores (type 'shop_store', written by both apps) and the
+/// store field of 'shop_product'; it ignores the other shopping types. The
+/// budget's categories and entries collections are only read (except for
+/// carrying over an amount already entered, see [_prepareBudget]). Any change
+/// to a document keeps its other fields ({...old, change}).
+/// A deletion is a document marked deleted=true, so that the other
+/// devices learn about it. Every local change waits in the "outbox"
+/// until the server has received it.
 library;
 
 import 'dart:convert';
@@ -51,7 +56,7 @@ String newId() {
 String isoDate(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
-/// 'AAAA-MM-JJ' -> 'JJ/MM/AAAA'
+/// 'YYYY-MM-DD' -> 'DD/MM/YYYY'
 String showDate(String? iso) {
   if (iso == null || iso.length < 10) return '';
   return '${iso.substring(8, 10)}/${iso.substring(5, 7)}/${iso.substring(0, 4)}';
@@ -62,7 +67,7 @@ class Section {
   final String name;
   final String icon;
   final int order;
-  /// null = catégorie « קניות » du budget ; '' = pas d'envoi au budget.
+  /// null = the budget's "קניות" category ; '' = do not send to the budget.
   final String? budgetCat;
   const Section(this.id, this.name, this.icon, this.order, this.budgetCat);
 }
@@ -75,7 +80,7 @@ class Product {
   final String note;
   final String store;
   final int? agorot;
-  /// Dans la section « נקנו » (acheté).
+  /// In the "נקנו" (bought) section.
   final bool bought;
   final String createdAt;
   final String? boughtAt;
@@ -84,8 +89,19 @@ class Product {
       this.createdAt, this.boughtAt, this.imageId);
 }
 
-/// Catégorie de dépense du budget (lecture seule).
-/// Un achat de l'historique.
+/// Budget expense category (read-only).
+/// A line of a receipt read from a photo, after verification by the user.
+class ReceiptLine {
+  final String name;
+  final String sectionId;
+  final int? agorot;
+  final String qty;
+  /// Product of the "to buy" list that matches this line (checked off automatically).
+  final String? listProductId;
+  const ReceiptLine(this.name, this.sectionId, this.agorot, {this.qty = '', this.listProductId});
+}
+
+/// A purchase in the history.
 class Purchase {
   final String id;
   final String productId;
@@ -95,7 +111,10 @@ class Purchase {
   final int? agorot;
   final String date;
   final String? imageId;
-  const Purchase(this.id, this.productId, this.name, this.sectionId, this.store, this.agorot, this.date, this.imageId);
+  /// Original receipt (photo), otherwise null.
+  final String? receiptId;
+  const Purchase(this.id, this.productId, this.name, this.sectionId, this.store, this.agorot, this.date, this.imageId,
+      [this.receiptId]);
 }
 
 class BudgetCategory {
@@ -104,7 +123,7 @@ class BudgetCategory {
   const BudgetCategory(this.id, this.name);
 }
 
-/// Ce qu'on sait d'un produit déjà acheté : pour remplir automatiquement.
+/// What is known about a product already bought: used for automatic filling.
 class Memory {
   final String name;
   final String sectionId;
@@ -117,24 +136,24 @@ class Memory {
 class ShopStore extends ChangeNotifier {
   ShopStore({this.file, DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
 
-  /// Fichier de sauvegarde locale (null = en mémoire, pour les tests).
+  /// Local backup file (null = in memory, for the tests).
   final File? file;
   final DateTime Function() _clock;
 
   final Map<String, Map<String, Doc>> docs = {for (final c in collections) c: {}};
-  /// Écritures locales pas encore confirmées par le serveur : "collection/id" -> document.
+  /// Local writes not yet confirmed by the server: "collection/id" -> document.
   final Map<String, Doc> outbox = {};
-  /// Dernière date de modification serveur vue, par collection (ISO 8601).
+  /// Last server modification date seen, per collection (ISO 8601).
   final Map<String, String> cursors = {};
   bool initialSyncDone = false;
 
-  /// Préférences propres à cet appareil (jamais synchronisées) : thème, sections repliées…
+  /// Preferences specific to this device (never synchronised): theme, collapsed sections...
   final Map<String, dynamic> local = {};
 
-  /// Appelé après chaque modification locale (la synchro s'en sert).
+  /// Called after every local change (the sync uses it).
   VoidCallback? onLocalWrite;
 
-  // ------------------------------------------------------------ persistance
+  // ------------------------------------------------------------ persistence
   Future<void> load() async {
     final f = file;
     if (f == null || !await f.exists()) return;
@@ -159,9 +178,9 @@ class ShopStore extends ChangeNotifier {
         ..clear()
         ..addAll(loc);
     } catch (_) {
-      // Fichier illisible : on le garde de côté et on repart des données du serveur.
+      // Unreadable file: keep it aside and start again from the server data.
       try {
-        await f.rename('${f.path}.illisible-${DateTime.now().millisecondsSinceEpoch}');
+        await f.rename('${f.path}.unreadable-${DateTime.now().millisecondsSinceEpoch}');
       } catch (_) {}
     }
     notifyListeners();
@@ -201,7 +220,7 @@ class ShopStore extends ChangeNotifier {
     }
   }
 
-  /// Préférence locale (ex. thème) : enregistrée sur l'appareil seulement.
+  /// Local preference (e.g. theme): saved on the device only.
   void setLocal(String key, Object? value) {
     if (value == null) {
       local.remove(key);
@@ -212,7 +231,7 @@ class ShopStore extends ChangeNotifier {
     save();
   }
 
-  // ------------------------------------------------------- écritures de base
+  // ------------------------------------------------------- basic writes
   void _put(String col, String id, Doc fields, {bool notify = true}) {
     final doc = Map<String, dynamic>.from(fields)..remove('updatedAt');
     final previous = docs[col]![id];
@@ -229,14 +248,14 @@ class ShopStore extends ChangeNotifier {
     onLocalWrite?.call();
   }
 
-  /// Document reçu du serveur. Ignoré si une modification locale est en attente.
+  /// Document received from the server. Ignored if a local change is pending.
   void applyRemote(String col, String id, Doc fields) {
     if (outbox.containsKey('$col/$id')) return;
     docs[col]![id] = Map<String, dynamic>.from(fields);
   }
 
-  /// Le serveur a reçu ces écritures : on les retire de la file, sauf si elles
-  /// ont encore changé entre-temps.
+  /// The server received these writes: remove them from the queue, unless they
+  /// changed again in the meantime.
   void acknowledge(Map<String, Doc> sent) {
     sent.forEach((path, doc) {
       if (mapEquals(outbox[path], doc)) outbox.remove(path);
@@ -259,7 +278,7 @@ class ShopStore extends ChangeNotifier {
   // --------------------------------------------------------------- sections
   bool get hasSectionDocs => _settingsOfType('shop_section', includeDeleted: true).isNotEmpty;
 
-  /// Sections de départ, seulement si aucun appareil n'en a jamais créé.
+  /// Starting sections, only if no device has ever created any.
   bool ensureDefaultSections() {
     if (hasSectionDocs) return false;
     var i = 0;
@@ -313,10 +332,10 @@ class ShopStore extends ChangeNotifier {
   void renameSection(String id, String name) => _updateSettings(id, {'name': name.trim()});
   void setSectionIcon(String id, String icon) => _updateSettings(id, {'icon': icon});
 
-  /// null = « קניות » (par défaut), '' = pas d'envoi au budget, sinon id de catégorie.
+  /// null = "קניות" (default), '' = do not send to the budget, otherwise a category id.
   void setSectionBudgetCat(String id, String? categoryId) => _updateSettings(id, {'budgetCat': categoryId});
 
-  /// Glisser-déposer : de la position [from] à [to].
+  /// Drag and drop: from position [from] to [to].
   void reorderSection(int from, int to) {
     final list = sections();
     if (from < 0 || from >= list.length) return;
@@ -330,8 +349,8 @@ class ShopStore extends ChangeNotifier {
     _changed();
   }
 
-  /// Supprime une section. Ses produits (liste et poubelle) vont dans [moveTo],
-  /// ou sont supprimés si [moveTo] est null.
+  /// Deletes a section. Its products (list and trash) go to [moveTo],
+  /// or are deleted if [moveTo] is null.
   void deleteSection(String id, {String? moveTo}) {
     for (final e in _settingsOfType('shop_product').toList()) {
       if (e.value['sectionId'] != id) continue;
@@ -347,7 +366,7 @@ class ShopStore extends ChangeNotifier {
 
   int sectionCount(String sectionId) => products(sectionId).length;
 
-  // --------------------------------------------------------------- produits
+  // --------------------------------------------------------------- products
   Product _product(String id, Doc d) => Product(
         id,
         (d['name'] ?? '') as String,
@@ -368,8 +387,8 @@ class ShopStore extends ChangeNotifier {
     return _product(id, d);
   }
 
-  /// Produits à acheter. Sans [sectionId] : toutes sections confondues.
-  /// Un produit dont la section n'existe plus apparaît dans la première section.
+  /// Products to buy. Without [sectionId]: all sections together.
+  /// A product whose section no longer exists appears in the first section.
   List<Product> products([String? sectionId]) {
     final secs = sections();
     final known = secs.map((s) => s.id).toSet();
@@ -390,7 +409,7 @@ class ShopStore extends ChangeNotifier {
 
   int get toBuyCount => products().length;
 
-  /// Section « נקנו » : produits achetés, les plus récents d'abord.
+  /// "נקנו" section: products bought, most recent first.
   List<Product> bought() {
     final list = [
       for (final e in _settingsOfType('shop_product'))
@@ -426,8 +445,8 @@ class ShopStore extends ChangeNotifier {
     return id;
   }
 
-  /// Modifie un produit (dans la liste ou dans « נקנו »). Pour un produit déjà
-  /// acheté, l'achat envoyé au budget est mis à jour aussi.
+  /// Edits a product (in the list or in "נקנו"). For a product already
+  /// bought, the purchase sent to the budget is updated too.
   void updateProduct(String id,
       {String? name, String? sectionId, String? qty, String? note, String? store, int? agorot, bool clearPrice = false,
       String? boughtAt}) {
@@ -447,13 +466,15 @@ class ShopStore extends ChangeNotifier {
     if (d['status'] == 'done') {
       _syncBudgetItem(id);
       _syncHistory(id);
+      final rid = d['receiptId'] as String?;
+      if (rid != null) _syncReceiptBudget(rid);
     }
     _changed();
   }
 
-  /// Case cochée : le produit est acheté et passe dans « נקנו ». Avec un prix,
-  /// l'achat est ajouté dans le budget (catégorie de la section, mois de l'achat).
-  /// Avec [clearPrice] (et sans [agorot]) le prix prévu est effacé : achat sans prix.
+  /// Checkbox ticked: the product is bought and moves to "נקנו". With a price,
+  /// the purchase is added to the budget (section's category, month of the purchase).
+  /// With [clearPrice] (and without [agorot]) the planned price is cleared: purchase without a price.
   void markBought(String id, {String? store, int? agorot, String? date, bool clearPrice = false}) {
     final d = docs['settings']![id];
     if (d == null) return;
@@ -462,6 +483,7 @@ class ShopStore extends ChangeNotifier {
       'boughtAt': date ?? isoDate(_clock()),
       'budgetItemId': null,
       'historyId': null,
+      'receiptId': null,
       if (store != null) 'store': store.trim(),
       if (agorot != null || clearPrice) 'agorot': clearPrice ? null : agorot,
     }, notify: false);
@@ -471,39 +493,44 @@ class ShopStore extends ChangeNotifier {
     _changed();
   }
 
-  /// Annule le coche qu'on vient de faire (bouton « ביטול ») : le produit revient
-  /// dans la liste et l'achat est retiré du budget.
+  /// Cancels the check-off just made ("ביטול" button): the product returns
+  /// to the list and the purchase is removed from the budget.
   void undoBought(String id) {
     final d = docs['settings']![id];
     if (d == null) return;
+    final rid = d['receiptId'] as String?;
     _updateSettings(id, {'status': 'list', 'boughtAt': null}, notify: false);
     _syncBudgetItem(id);
     _syncHistory(id);
+    if (rid != null) {
+      _updateSettings(id, {'receiptId': null}, notify: false);
+      _syncReceiptBudget(rid);
+    }
     _changed();
   }
 
-  /// Remet un produit acheté dans la liste, pour le racheter (courses qui
-  /// reviennent). La dépense déjà envoyée au budget y reste, l'achat reste dans
-  /// l'historique. Il revient vierge : magasin, prix, quantité et note effacés ;
-  /// le nom, la section et la photo sont gardés.
+  /// Puts a bought product back in the list, to buy it again (recurring
+  /// shopping). The expense already sent to the budget stays there, the purchase stays in
+  /// the history. It comes back blank: store, price, quantity and note cleared;
+  /// the name, section and photo are kept.
   void restore(String id) {
     final d = docs['settings']![id];
     if (d == null) return;
-    // Revient vierge (sans magasin, prix, quantité ni note) : seuls le nom, la
-    // section et la photo sont gardés.
-    // L'achat reste dans le budget et dans l'historique.
+    // Comes back blank (no store, price, quantity or note): only the name, section
+    // and photo are kept.
+    // The purchase stays in the budget and in the history.
     _updateSettings(id, {'status': 'list', 'boughtAt': null, 'budgetItemId': null, 'historyId': null,
-      'store': '', 'agorot': null, 'qty': '', 'note': '', 'createdAt': _now()});
+      'receiptId': null, 'store': '', 'agorot': null, 'qty': '', 'note': '', 'createdAt': _now()});
   }
 
-  /// Supprime définitivement un produit de la liste ou de « נקנו ».
-  /// Une dépense déjà envoyée au budget y reste (l'argent a bien été dépensé).
+  /// Permanently deletes a product from the list or from "נקנו".
+  /// An expense already sent to the budget stays there (the money was indeed spent).
   void deleteProduct(String id) {
     if (docs['settings']![id] == null) return;
     _updateSettings(id, {'deleted': true});
   }
 
-  /// Annule une suppression (bouton « ביטול »).
+  /// Undoes a deletion ("ביטול" button).
   void undelete(List<String> ids) {
     for (final id in ids) {
       if (docs['settings']![id] != null) _updateSettings(id, {'deleted': false}, notify: false);
@@ -511,9 +538,9 @@ class ShopStore extends ChangeNotifier {
     _changed();
   }
 
-  // ------------------------------------------------------------- historique
-  /// Met la ligne d'historique du produit en accord avec son achat en cours :
-  /// créée au coche, mise à jour si l'achat est modifié, retirée par « ביטול ».
+  // ------------------------------------------------------------- history
+  /// Brings the product's history line in line with its current purchase:
+  /// created on check-off, updated if the purchase is edited, removed by "ביטול".
   void _syncHistory(String productId) {
     final d = docs['settings']![productId];
     if (d == null) return;
@@ -533,7 +560,9 @@ class ShopStore extends ChangeNotifier {
       _updateSettings(productId, {'historyId': hid}, notify: false);
     }
     _put('settings', hid, {
+      ...?previous,
       'type': 'shop_history',
+      'receiptId': d['receiptId'],
       'productId': productId,
       'name': ((d['name'] ?? '') as String).trim(),
       'sectionId': d['sectionId'],
@@ -546,7 +575,7 @@ class ShopStore extends ChangeNotifier {
     }, notify: false);
   }
 
-  /// Historique des achats, du plus récent au plus ancien.
+  /// Purchase history, from most recent to oldest.
   List<Purchase> history() {
     final list = <(String, Purchase)>[];
     for (final e in _settingsOfType('shop_history')) {
@@ -560,6 +589,7 @@ class ShopStore extends ChangeNotifier {
         (d['agorot'] as num?)?.toInt(),
         (d['date'] ?? '') as String,
         d['imageId'] as String?,
+        d['receiptId'] as String?,
       )));
     }
     list.sort((a, b) {
@@ -569,21 +599,191 @@ class ShopStore extends ChangeNotifier {
     return list.map((x) => x.$2).toList();
   }
 
-  /// Total dépensé d'après l'historique pour un mois ('AAAA-MM').
+  /// Total spent according to the history for a month ('YYYY-MM').
   int historyTotal(String ym) =>
       history().where((p) => p.date.startsWith(ym)).fold(0, (s, p) => s + (p.agorot ?? 0));
 
-  /// Retire une ligne de l'historique (le budget n'est pas touché). Annulable avec [undelete].
+  /// Removes a line from the history (the budget is not touched). Can be undone with [undelete].
   void deleteHistory(String id) {
     final d = docs['settings']![id];
     if (d == null || d['type'] != 'shop_history') return;
     _updateSettings(id, {'deleted': true});
   }
 
+  // ------------------------------------------------------- receipts (photo)
+  /// Saves a receipt read from a photo and verified: each line becomes a purchased
+  /// product ("נקנו" and "היסטוריה") — a matching product from the list is
+  /// checked off instead of creating a new one — and the budget receives a single line per
+  /// budget category (usually just one: "קניות"), under the store.
+  /// Returns the receipt id (for [undoReceipt]).
+  String addReceipt({required String store, required String date, int? total, required List<ReceiptLine> lines}) {
+    final rid = 'shop_rcpt_${newId()}';
+    final shop = store.trim();
+    final created = <String>[];
+    final matched = <String>[];
+    final now = _now();
+    for (final l in lines) {
+      final name = l.name.trim();
+      if (name.isEmpty) continue;
+      final lp = l.listProductId;
+      final existing = lp == null ? null : docs['settings']![lp];
+      final String pid;
+      if (existing != null && existing['type'] == 'shop_product' && existing['deleted'] != true &&
+          existing['status'] != 'done' && !matched.contains(lp)) {
+        pid = lp!;
+        matched.add(pid);
+        _updateSettings(pid, {
+          'status': 'done',
+          'sectionId': l.sectionId,
+          'boughtAt': date,
+          'store': shop,
+          'agorot': l.agorot,
+          if (l.qty.trim().isNotEmpty) 'qty': l.qty.trim(),
+          'budgetItemId': null,
+          'historyId': null,
+          'receiptId': rid,
+        }, notify: false);
+      } else {
+        pid = 'shop_p_${newId()}';
+        created.add(pid);
+        final mem = memoryFor(name);
+        final img = mem?.imageId;
+        _put('settings', pid, {
+          'type': 'shop_product',
+          'name': name,
+          'sectionId': l.sectionId,
+          'qty': l.qty.trim(),
+          'note': '',
+          'store': shop,
+          'agorot': l.agorot,
+          'status': 'done',
+          'createdAt': now,
+          'boughtAt': date,
+          'budgetItemId': null,
+          'historyId': null,
+          'imageId': img != null && imageBytes(img) != null ? img : null,
+          'receiptId': rid,
+          'deleted': false,
+        }, notify: false);
+      }
+      _syncHistory(pid);
+    }
+    _put('settings', rid, {
+      'type': 'shop_receipt',
+      'store': shop,
+      'date': date,
+      'total': total,
+      'created': created,
+      'matched': matched,
+      'budgetItems': <String, dynamic>{},
+      'createdAt': now,
+      'deleted': false,
+    }, notify: false);
+    addStore(shop, notify: false);
+    _syncReceiptBudget(rid);
+    _changed();
+    return rid;
+  }
+
+  /// Undoes a receipt that was just saved (reading error, wrong receipt):
+  /// the created products are deleted, those from the list go back to it, the history
+  /// and budget lines are removed.
+  void undoReceipt(String rid) {
+    final r = docs['settings']![rid];
+    if (r == null || r['type'] != 'shop_receipt' || r['deleted'] == true) return;
+    for (final pid in List<String>.from((r['matched'] as List?) ?? const [])) {
+      final d = docs['settings']![pid];
+      if (d == null || d['receiptId'] != rid) continue;
+      _updateSettings(pid, {'status': 'list', 'boughtAt': null, 'store': '', 'agorot': null}, notify: false);
+      _syncHistory(pid);
+      _updateSettings(pid, {'receiptId': null}, notify: false);
+    }
+    for (final pid in List<String>.from((r['created'] as List?) ?? const [])) {
+      final d = docs['settings']![pid];
+      if (d == null) continue;
+      final hid = d['historyId'] as String?;
+      if (hid != null && docs['settings']![hid] != null) _updateSettings(hid, {'deleted': true}, notify: false);
+      _updateSettings(pid, {'deleted': true}, notify: false);
+    }
+    for (final e in _settingsOfType('shop_history').toList()) {
+      if (e.value['receiptId'] == rid) _updateSettings(e.key, {'deleted': true}, notify: false);
+    }
+    _updateSettings(rid, {'deleted': true}, notify: false);
+    _syncReceiptBudget(rid);
+    _changed();
+  }
+
+  /// Budget lines of a receipt: total of the receipt's purchases (history), per
+  /// budget category. A category with nothing left is marked deleted.
+  void _syncReceiptBudget(String rid) {
+    final r = docs['settings']![rid];
+    if (r == null) return;
+    final store = ((r['store'] ?? '') as String).trim();
+    final date = (r['date'] ?? '') as String;
+    final sums = <String, int>{};
+    if (r['deleted'] != true && date.length >= 10) {
+      for (final e in _settingsOfType('shop_history')) {
+        final h = e.value;
+        if (h['receiptId'] != rid) continue;
+        final a = (h['agorot'] as num?)?.toInt() ?? 0;
+        final cat = budgetCategoryForPurchase((h['sectionId'] ?? '') as String, store);
+        if (cat == null || a == 0) continue;
+        sums[cat.id] = (sums[cat.id] ?? 0) + a;
+      }
+    }
+    final ids = Map<String, dynamic>.from((r['budgetItems'] as Map?) ?? const {});
+    final changedIds = <String, dynamic>{...ids};
+    // categories that have no purchase left
+    for (final entry in ids.entries) {
+      if (sums.containsKey(entry.key) && sums[entry.key]! > 0) continue;
+      final itemId = entry.value as String;
+      final it = docs['items']![itemId];
+      if (it != null && it['deleted'] != true) _put('items', itemId, {...it, 'deleted': true}, notify: false);
+    }
+    final ym = date.length >= 7 ? date.substring(0, 7) : '';
+    final day = date.length >= 10 ? int.tryParse(date.substring(8, 10)) : null;
+    var n = ids.length;
+    for (final entry in sums.entries) {
+      if (entry.value <= 0) continue;
+      var itemId = ids[entry.key] as String?;
+      if (itemId == null) {
+        n++;
+        itemId = 'shop_rcpt${rid.substring('shop_rcpt_'.length)}_$n';
+        changedIds[entry.key] = itemId;
+      }
+      final current = docs['items']![itemId];
+      if (current == null || current['deleted'] == true) _prepareBudget(ym, entry.key);
+      _put('items', itemId, {
+        ...?current,
+        'ym': ym,
+        'categoryId': entry.key,
+        'day': day,
+        'note': store.isEmpty ? 'קבלה' : 'קבלה – $store',
+        'agorot': entry.value,
+        'deleted': false,
+        'source': 'courses',
+        'store': store,
+      }, notify: false);
+    }
+    if (changedIds.length != ids.length) _updateSettings(rid, {'budgetItems': changedIds}, notify: false);
+  }
+
+  /// Total sent to the budget for a receipt.
+  int receiptBudgetTotal(String rid) {
+    final r = docs['settings']![rid];
+    if (r == null) return 0;
+    var sum = 0;
+    for (final v in ((r['budgetItems'] as Map?) ?? const {}).values) {
+      final it = docs['items']![v];
+      if (it != null && it['deleted'] != true) sum += (it['agorot'] as num?)?.toInt() ?? 0;
+    }
+    return sum;
+  }
+
   // ----------------------------------------------------------------- photos
   final Map<String, Uint8List> _imageCache = {};
 
-  /// Photo d'un produit (null si aucune ou pas encore reçue).
+  /// Photo of a product (null if none or not yet received).
   Uint8List? imageBytes(String? imageId) {
     if (imageId == null) return null;
     final d = docs['settings']![imageId];
@@ -594,15 +794,15 @@ class ShopStore extends ChangeNotifier {
     return _imageCache[key] ??= base64Decode(data);
   }
 
-  /// Ajoute une photo (déjà réduite, JPEG) et renvoie son identifiant.
+  /// Adds a photo (already downscaled, JPEG) and returns its id.
   String addImage(Uint8List jpeg) {
     final id = 'shop_img_${newId()}';
     _put('settings', id, {'type': 'shop_image', 'data': base64Encode(jpeg), 'deleted': false}, notify: false);
     return id;
   }
 
-  /// Change (ou retire, avec null) la photo d'un produit. L'ancienne photo est
-  /// effacée si plus aucun produit ne s'en sert.
+  /// Changes (or removes, with null) a product's photo. The old photo is
+  /// deleted if no product uses it any more.
   void setProductImage(String productId, Uint8List? jpeg) {
     final d = docs['settings']![productId];
     if (d == null) return;
@@ -613,7 +813,7 @@ class ShopStore extends ChangeNotifier {
     _changed();
   }
 
-  /// Utilise pour ce produit une photo existante (ex. celle d'un produit du même nom).
+  /// Uses an existing photo for this product (e.g. that of a product with the same name).
   void useImage(String productId, String? imageId) {
     final d = docs['settings']![productId];
     if (d == null) return;
@@ -632,9 +832,9 @@ class ShopStore extends ChangeNotifier {
     }
   }
 
-  // -------------------------------------------------- mémoire des produits
-  /// Dernières informations connues pour chaque nom de produit (y compris les
-  /// produits supprimés de la poubelle), pour proposer section, magasin et prix.
+  // -------------------------------------------------- product memory
+  /// Latest known information for each product name (including products
+  /// deleted from the trash), to suggest section, store and price.
   Map<String, Memory> memories() {
     final out = <String, (String, Memory)>{};
     for (final e in _settingsOfType('shop_product', includeDeleted: true)) {
@@ -653,7 +853,7 @@ class ShopStore extends ChangeNotifier {
 
   Memory? memoryFor(String name) => memories()[name.trim()];
 
-  /// Liste des magasins partagée avec le budget (dans l'ordre choisi, sans doublon).
+  /// List of stores shared with the budget (in the chosen order, without duplicates).
   List<String> savedStores() {
     final list = [
       for (final e in docs['settings']!.entries)
@@ -667,8 +867,8 @@ class ShopStore extends ChangeNotifier {
   bool _storeSaved(String name) => docs['settings']!.values.any((d) =>
       d['type'] == 'shop_store' && d['deleted'] != true && ((d['name'] ?? '') as String).trim() == name);
 
-  /// Ajoute un magasin tapé par l'utilisateur à la liste partagée (sans doublon).
-  /// Renvoie false s'il y était déjà (ou si le nom est vide).
+  /// Adds a store typed by the user to the shared list (without duplicates).
+  /// Returns false if it was already there (or if the name is empty).
   bool addStore(String name, {bool notify = true}) {
     final n = name.trim();
     if (n.isEmpty || _storeSaved(n)) return false;
@@ -677,18 +877,18 @@ class ShopStore extends ChangeNotifier {
     return true;
   }
 
-  /// Magasins retirés de la liste partagée (dans le budget ou ici) : ils ne sont
-  /// plus proposés, même s'ils ont servi pour des achats passés.
+  /// Stores removed from the shared list (in the budget or here): they are no
+  /// longer suggested, even if they were used for past purchases.
   Set<String> _removedStores(Set<String> saved) => {
         for (final d in docs['settings']!.values)
           if (d['type'] == 'shop_store' && d['deleted'] == true) ((d['name'] ?? '') as String).trim()
       }..removeAll(saved);
 
-  /// Magasins proposés : d'abord la liste partagée (dans son ordre), puis les
-  /// autres magasins déjà utilisés (produits, et champ « store » des achats du
-  /// budget non supprimés), du plus utilisé au moins utilisé, sauf ceux qui ont
-  /// été retirés de la liste. Noms comparés sans les espaces du début et de la
-  /// fin, sans doublon.
+  /// Suggested stores: first the shared list (in its order), then the
+  /// other stores already used (products, and the "store" field of the non-deleted
+  /// budget purchases), from most to least used, except those that
+  /// were removed from the list. Names compared without leading and trailing
+  /// spaces, without duplicates.
   List<String> stores() {
     final saved = savedStores();
     final known = {...saved, ..._removedStores(saved.toSet())};
@@ -713,8 +913,8 @@ class ShopStore extends ChangeNotifier {
     return [...saved, ...others];
   }
 
-  // ------------------------------------------------------ lien avec le budget
-  /// Catégories de dépenses du budget (sans les catégories archivées).
+  // ------------------------------------------------------ link with the budget
+  /// Budget expense categories (without archived categories).
   List<BudgetCategory> budgetCategories() {
     final list = <(int, BudgetCategory)>[];
     for (final e in _live('categories')) {
@@ -725,7 +925,7 @@ class ShopStore extends ChangeNotifier {
     return list.map((x) => x.$2).toList();
   }
 
-  /// La catégorie « קניות » du budget (par son nom, sinon son identifiant d'origine).
+  /// The budget's "קניות" category (by its name, otherwise its original id).
   BudgetCategory? get shoppingCategory {
     final live = {for (final e in _live('categories')) e.key: e.value};
     for (final e in live.entries) {
@@ -738,7 +938,7 @@ class ShopStore extends ChangeNotifier {
     return null;
   }
 
-  /// Catégorie du budget qui reçoit les achats de cette section (null = aucune).
+  /// Budget category that receives the purchases of this section (null = none).
   BudgetCategory? budgetCategoryFor(String sectionId) {
     final s = sectionById(sectionId);
     final wanted = s?.budgetCat;
@@ -750,7 +950,7 @@ class ShopStore extends ChangeNotifier {
     return shoppingCategory;
   }
 
-  /// Catégorie de dépense du budget qui porte le nom du magasin (ex. « אושר עד »).
+  /// Budget expense category named after the store (e.g. "אושר עד").
   BudgetCategory? storeCategory(String store) {
     final name = store.trim();
     if (name.isEmpty) return null;
@@ -762,18 +962,18 @@ class ShopStore extends ChangeNotifier {
     return null;
   }
 
-  /// Où ira un achat : la catégorie du budget au nom du magasin si elle existe,
-  /// sinon celle de la section (null = pas d'envoi au budget).
+  /// Where a purchase will go: the budget category named after the store if it exists,
+  /// otherwise the section's (null = not sent to the budget).
   BudgetCategory? budgetCategoryForPurchase(String sectionId, String store) {
     final s = sectionById(sectionId);
     if (s?.budgetCat == '') return null;
     return storeCategory(store) ?? budgetCategoryFor(sectionId);
   }
 
-  /// Identifiant de l'achat envoyé au budget pour ce produit (null = aucun).
+  /// Id of the purchase sent to the budget for this product (null = none).
   String? budgetItemOf(String productId) => docs['settings']![productId]?['budgetItemId'] as String?;
 
-  /// Montant de l'achat tel qu'il est dans le budget (null s'il n'y est pas).
+  /// Amount of the purchase as it is in the budget (null if it is not there).
   int? budgetAmountOf(String productId) {
     final iid = budgetItemOf(productId);
     if (iid == null) return null;
@@ -791,8 +991,8 @@ class ShopStore extends ChangeNotifier {
     return c == null ? null : (c['name'] ?? '') as String;
   }
 
-  /// Met l'achat du budget en accord avec le produit : présent (produit acheté,
-  /// avec un prix, section reliée au budget) ou retiré.
+  /// Brings the budget purchase in line with the product: present (product bought,
+  /// with a price, section linked to the budget) or removed.
   void _syncBudgetItem(String productId) {
     final d = docs['settings']![productId];
     if (d == null) return;
@@ -801,7 +1001,8 @@ class ShopStore extends ChangeNotifier {
     final agorot = (d['agorot'] as num?)?.toInt();
     final date = d['boughtAt'] as String?;
     final cat = budgetCategoryForPurchase((d['sectionId'] ?? '') as String, (d['store'] ?? '') as String);
-    if (d['deleted'] == true || d['status'] != 'done' || agorot == null || agorot <= 0 || cat == null ||
+    // A receipt product has no line of its own: the receipt has one line per category.
+    if (d['receiptId'] != null || d['deleted'] == true || d['status'] != 'done' || agorot == null || agorot <= 0 || cat == null ||
         date == null || date.length < 10) {
       if (itemId != null) {
         if (existing != null && existing['deleted'] != true) {
@@ -812,7 +1013,7 @@ class ShopStore extends ChangeNotifier {
       return;
     }
     if (itemId == null) {
-      // Un nouvel achat à chaque fois : les achats précédents du même produit restent.
+      // A new purchase each time: the previous purchases of the same product stay.
       itemId = 'shop_${productId}_${newId().substring(0, 8)}';
       _updateSettings(productId, {'budgetItemId': itemId}, notify: false);
     }
@@ -836,9 +1037,9 @@ class ShopStore extends ChangeNotifier {
     }, notify: false);
   }
 
-  /// Comme à l'ouverture du מחשבון du budget : un montant déjà saisi à la main
-  /// dans la case devient la première ligne, pour ne pas le perdre quand les
-  /// achats remplacent la case.
+  /// As when opening the budget's calculator: an amount already entered by hand
+  /// in the cell becomes the first line, so as not to lose it when the
+  /// purchases replace the cell.
   void _prepareBudget(String ym, String categoryId) {
     final hasItems = _live('items').any((e) => e.value['ym'] == ym && e.value['categoryId'] == categoryId);
     if (hasItems) return;
@@ -853,7 +1054,7 @@ class ShopStore extends ChangeNotifier {
         notify: false);
   }
 
-  /// Total envoyé au budget pour un mois ('AAAA-MM'), toutes sections confondues.
+  /// Total sent to the budget for a month ('YYYY-MM'), all sections together.
   int budgetTotal(String ym) => _live('items')
       .where((e) => e.value['source'] == 'courses' && e.value['ym'] == ym)
       .fold(0, (s, e) => s + ((e.value['agorot'] as num?)?.toInt() ?? 0));

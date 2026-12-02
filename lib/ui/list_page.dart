@@ -13,11 +13,11 @@ import 'sections_page.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
-/// Ouvre le dialogue d'ajout d'un produit (bouton « + » de l'écran principal).
+/// Opens the dialog for adding a product ("+" button of the main screen).
 Future<void> addProduct(BuildContext context, ShopStore store, {String? sectionId}) =>
     showProductDialog(context, store, sectionId: sectionId);
 
-/// Dialogue d'ajout (edit == null) ou de modification d'un produit.
+/// Dialog for adding (edit == null) or editing a product.
 Future<void> showProductDialog(BuildContext context, ShopStore store, {Product? edit, String? sectionId}) async {
   if (store.sections().isEmpty) {
     toast(context, t('p_no_sections'));
@@ -37,7 +37,7 @@ Future<void> showProductDialog(BuildContext context, ShopStore store, {Product? 
     ));
 }
 
-/// Écran principal : une carte par section, avec les produits à acheter.
+/// Main screen: one card per section, with the products to buy.
 class ListPage extends StatelessWidget {
   const ListPage({super.key, required this.store});
   final ShopStore store;
@@ -180,7 +180,7 @@ Future<void> _buy(BuildContext context, ShopStore store, Product p) async {
     ));
 }
 
-/// Feuille « נקנה » : magasin, prix total et date de l'achat.
+/// "נקנה" sheet: store, total price and date of the purchase.
 class _BoughtSheet extends StatefulWidget {
   const _BoughtSheet({required this.store, required this.product});
   final ShopStore store;
@@ -227,7 +227,7 @@ class _BoughtSheetState extends State<_BoughtSheet> {
   @override
   void initState() {
     super.initState();
-    // La destination dans le budget dépend du magasin tapé : mise à jour à chaque frappe.
+    // The destination in the budget depends on the store typed: updated on every keystroke.
     _store.addListener(_refresh);
   }
 
@@ -294,7 +294,7 @@ class _BoughtSheetState extends State<_BoughtSheet> {
   }
 }
 
-/// Dialogue produit : nom (avec suggestions), section, quantité, note, photo.
+/// Product dialog: name (with suggestions), section, quantity, note, photo.
 class _ProductDialog extends StatefulWidget {
   const _ProductDialog({required this.store, this.edit, this.sectionId});
   final ShopStore store;
@@ -312,9 +312,9 @@ class _ProductDialogState extends State<_ProductDialog> {
   late final List<String> _names = widget.store.memories().keys.toList();
   late String _section;
   bool _nameBad = false;
-  Uint8List? _newPhoto; // photo choisie dans ce dialogue
-  bool _removePhoto = false; // à l'enregistrement : retirer la photo
-  String? _memImageId; // photo d'un produit du même nom (réutilisée)
+  Uint8List? _newPhoto; // photo chosen in this dialog
+  bool _removePhoto = false; // on save: remove the photo
+  String? _memImageId; // photo of a product with the same name (reused)
 
   @override
   void initState() {
@@ -370,7 +370,7 @@ class _ProductDialogState extends State<_ProductDialog> {
     Navigator.pop(context);
   }
 
-  /// Photo affichée dans le dialogue (null = aucune).
+  /// Photo shown in the dialog (null = none).
   Uint8List? _currentPhoto() {
     if (_newPhoto != null) return _newPhoto;
     if (_removePhoto) return null;

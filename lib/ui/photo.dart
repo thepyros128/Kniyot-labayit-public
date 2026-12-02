@@ -6,7 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import '../texts.dart';
 import 'widgets.dart';
 
-/// Petite vignette ronde d'une photo de produit ; un toucher l'agrandit.
+/// Small round thumbnail of a product photo; a tap enlarges it.
 class PhotoThumb extends StatelessWidget {
   const PhotoThumb({super.key, required this.bytes, this.size = 40});
   final Uint8List bytes;
@@ -28,7 +28,7 @@ class PhotoThumb extends StatelessWidget {
   }
 }
 
-/// Affiche la photo en grand (zoom possible).
+/// Shows the photo full size (zoom possible).
 Future<void> showPhoto(BuildContext context, Uint8List bytes) => showDialog<void>(
       context: context,
       builder: (c) => Dialog(
@@ -53,8 +53,8 @@ Future<void> showPhoto(BuildContext context, Uint8List bytes) => showDialog<void
       ),
     );
 
-/// Prend une photo (appareil ou galerie). Renvoie null si annulé ou en cas d'erreur
-/// (un message est alors affiché).
+/// Takes a photo (camera or gallery). Returns null if cancelled or on error
+/// (a message is then shown).
 Future<Uint8List?> pickPhoto(BuildContext context, ImageSource source) async {
   try {
     final file = await ImagePicker().pickImage(

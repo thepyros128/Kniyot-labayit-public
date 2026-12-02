@@ -6,7 +6,7 @@ import '../money.dart';
 import '../texts.dart';
 import 'theme.dart';
 
-/// Texte hébreu : ordre de lecture de droite à gauche, aligné à gauche.
+/// Hebrew text: right-to-left reading order, aligned to the left.
 class HText extends StatelessWidget {
   const HText(this.text, {super.key, this.style, this.maxLines, this.overflow});
   final String text;
@@ -23,7 +23,7 @@ class HText extends StatelessWidget {
       overflow: overflow);
 }
 
-/// Montant « 1,234.00 ₪ » (rouge si négatif quand [colored]).
+/// Amount "1,234.00 ₪" (red if negative when [colored]).
 class AmountText extends StatelessWidget {
   const AmountText(this.agorot, {super.key, this.style, this.colored = false});
   final int? agorot;
@@ -61,7 +61,7 @@ class Note extends StatelessWidget {
       );
 }
 
-// ------------------------------------------------------------- dialogues
+// ------------------------------------------------------------- dialogs
 Future<void> info(BuildContext context, String message, {String? title}) => showDialog<void>(
       context: context,
       builder: (c) => AlertDialog(
@@ -71,7 +71,7 @@ Future<void> info(BuildContext context, String message, {String? title}) => show
       ),
     );
 
-/// Question avec des boutons ; renvoie la clé du bouton choisi (null si fermé).
+/// Question with buttons; returns the key of the chosen button (null if closed).
 Future<String?> ask(BuildContext context, String message, List<(String, String)> buttons, {String? title}) =>
     showDialog<String>(
       context: context,
@@ -146,7 +146,7 @@ class Panel extends StatelessWidget {
       );
 }
 
-/// Ligne « libellé ………… montant ».
+/// Row "label ………… amount".
 class AmountLine extends StatelessWidget {
   const AmountLine(this.label, this.value, {super.key, this.colored = false, this.bold = false, this.big = false});
   final String label;
@@ -168,7 +168,7 @@ class AmountLine extends StatelessWidget {
   }
 }
 
-/// Champ de montant générique (onglets) : enregistre à chaque frappe une valeur valide.
+/// Generic amount field (tabs): saves a valid value on every keystroke.
 class MoneyField extends StatefulWidget {
   const MoneyField({super.key, required this.value, required this.onValue, this.label, this.dense = false});
   final int? value;
@@ -257,7 +257,7 @@ class _MoneyFieldState extends State<MoneyField> {
   }
 }
 
-/// Petit délai pour regrouper des actions rapides.
+/// Short delay to group quick actions.
 class Debouncer {
   Debouncer(this.delay);
   final Duration delay;

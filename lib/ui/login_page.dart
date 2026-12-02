@@ -28,7 +28,7 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
-  // Liste vide (fabrication sans ALLOWED_EMAILS) : toutes les adresses sont acceptées.
+  // Empty list (build without ALLOWED_EMAILS): all addresses are accepted.
   bool _allowed(String mail) => allowedEmails.isEmpty || allowedEmails.contains(mail.trim().toLowerCase());
 
   Future<void> _run(Future<void> Function() action) async {

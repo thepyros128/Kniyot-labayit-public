@@ -1,5 +1,5 @@
-"""Ajustements Android après `flutter create` : nom hébreu, accès Internet,
-signature avec la clé fixe (sinon le téléphone refuserait les mises à jour)."""
+"""Android adjustments after `flutter create`: Hebrew app name, Internet access,
+signing with the fixed key (otherwise the phone would refuse updates)."""
 import re
 import shutil
 import sys
@@ -26,8 +26,8 @@ for gradle in (android / "app" / "build.gradle.kts", android / "app" / "build.gr
                    (f'applicationId = "{new_id}"' if gradle.suffix == ".kts" else f'applicationId "{new_id}"'), g)
         gradle.write_text(g, encoding="utf-8")
 
-# Signature : seulement si la clé est présente (elle n'est jamais dans le dépôt public).
-# Sans clé, l'APK de version est signé avec la clé de débogage.
+# Signing: only if the key is present (it is never in the public repository).
+# Without a key, the release APK is signed with the debug key.
 if (root / "ci" / "key.properties").exists() and (root / "ci" / "upload-keystore.jks").exists():
     shutil.copy(root / "ci" / "upload-keystore.jks", android / "app" / "upload-keystore.jks")
     shutil.copy(root / "ci" / "key.properties", android / "key.properties")
@@ -56,7 +56,7 @@ if (root / "ci" / "key.properties").exists() and (root / "ci" / "upload-keystore
             g = g.replace('signingConfig = signingConfigs.getByName("debug")',
                           'signingConfig = signingConfigs.getByName("release")')
         kts.write_text(g, encoding="utf-8")
-        print("build.gradle.kts modifié")
+        print("build.gradle.kts modified")
     elif groovy.exists():
         g = groovy.read_text(encoding="utf-8")
         if "keystoreProperties" not in g:
@@ -77,15 +77,15 @@ if (root / "ci" / "key.properties").exists() and (root / "ci" / "upload-keystore
         }''', 1)
             g = g.replace("signingConfig signingConfigs.debug", "signingConfig signingConfigs.release")
         groovy.write_text(g, encoding="utf-8")
-        print("build.gradle modifié")
+        print("build.gradle modified")
     else:
-        raise SystemExit("fichier build.gradle introuvable")
-    print(m[:0] + "manifeste modifié")
+        raise SystemExit("build.gradle file not found")
+    print(m[:0] + "manifest modified")
 else:
-    print("pas de clé de signature (ci/key.properties) : signature de débogage")
+    print("no signing key (ci/key.properties): debug signing")
 
-# Analyse « lintVital » désactivée : elle plante sur le module image_picker (bogue de lint),
-# sans rapport avec l'application.
+# "lintVital" analysis disabled: it crashes on the image_picker module (lint bug),
+# unrelated to the application.
 for rootgradle in (android / "build.gradle.kts", android / "build.gradle"):
     if rootgradle.exists():
         g = rootgradle.read_text(encoding="utf-8")
@@ -97,5 +97,5 @@ subprojects {
 }
 """
             rootgradle.write_text(g, encoding="utf-8")
-            print("lintVital désactivé dans", rootgradle.name)
+            print("lintVital disabled in", rootgradle.name)
         break

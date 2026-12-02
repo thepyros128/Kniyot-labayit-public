@@ -18,30 +18,30 @@ void main() {
     s = ShopStore(clock: () => now);
   });
 
-  /// Budget minimal : la catégorie « קניות » sous son identifiant d'origine.
+  /// Minimal budget: the "קניות" category under its original id.
   void seedBudget() {
     s.docs['categories']![shopCat] = expenseCat('קניות', 4);
   }
 
-  /// Achats envoyés au budget pour un produit (un par achat).
+  /// Purchases sent to the budget for a product (one per purchase).
   List<MapEntry<String, Doc>> itemsOf(String productId) =>
       s.docs['items']!.entries.where((e) => e.key.startsWith('shop_${productId}_')).toList();
   bool hasItem(String productId) => itemsOf(productId).isNotEmpty;
-  /// L'achat en cours s'il y en a un, sinon le dernier.
+  /// The current purchase if there is one, otherwise the last one.
   Doc item(String productId) {
     final all = itemsOf(productId);
     return all.lastWhere((e) => e.value['deleted'] != true, orElse: () => all.last).value;
   }
   int liveItems() => s.docs['items']!.values.where((d) => d['deleted'] != true).length;
 
-  /// Ajoute un produit en avançant l'horloge d'une minute (ordre stable).
+  /// Adds a product while advancing the clock by one minute (stable order).
   String add(String name, String sec, {String store = '', int? agorot, String qty = '', String note = ''}) {
     now = now.add(const Duration(minutes: 1));
     return s.addProduct(name, sec, store: store, agorot: agorot, qty: qty, note: note);
   }
 
   group('sections', () {
-    test('sections par défaut créées une seule fois', () {
+    test('default sections created only once', () {
       expect(s.hasSectionDocs, isFalse);
       expect(s.ensureDefaultSections(), isTrue);
       expect(s.sections().map((x) => x.id).toList(), defaultSections.map((d) => d.$1).toList());
@@ -51,7 +51,7 @@ void main() {
       expect(s.sections().length, defaultSections.length);
     });
 
-    test('pas de sections par défaut si toutes ont été supprimées (documents supprimés)', () {
+    test('no default sections if all were deleted (deleted documents)', () {
       s.ensureDefaultSections();
       for (final sec in s.sections()) {
         s.deleteSection(sec.id);
@@ -62,7 +62,7 @@ void main() {
       expect(s.sections(), isEmpty);
     });
 
-    test('ajout : nom nettoyé, ordre après la dernière, file d\'envoi', () {
+    test('add: name cleaned, order after the last one, outbox', () {
       s.ensureDefaultSections();
       s.outbox.clear();
       final id = s.addSection('  חיות  ', icon: 'pet');
@@ -77,12 +77,12 @@ void main() {
       expect(s.sectionNameExists('חיות', exceptId: id), isFalse);
     });
 
-    test('ajout dans un magasin sans section : ordre 0', () {
+    test('add in a store without a section: order 0', () {
       final id = s.addSection('א');
       expect(s.sectionById(id)!.order, 0);
     });
 
-    test('renommer, icône, catégorie du budget', () {
+    test('rename, icon, budget category', () {
       s.ensureDefaultSections();
       s.renameSection('shop_sec_food', '  אוכל ');
       s.setSectionIcon('shop_sec_food', 'gift');
@@ -95,7 +95,7 @@ void main() {
       expect(s.sectionById('shop_sec_food')!.budgetCat, isNull);
     });
 
-    test('réordonner', () {
+    test('reorder', () {
       s.ensureDefaultSections();
       List<String> ids() => s.sections().map((x) => x.id).toList();
       s.reorderSection(0, 2);
@@ -103,7 +103,7 @@ void main() {
       expect(s.sections().map((x) => x.order).toList(), [0, 1, 2, 3, 4, 5, 6]);
       s.reorderSection(2, 0);
       expect(ids().take(3).toList(), ['shop_sec_food', 'shop_sec_clean', 'shop_sec_hygiene']);
-      // « to » trop grand : à la fin ; « from » invalide : sans effet
+      // "to" too large: at the end; "from" invalid: no effect
       s.reorderSection(0, 99);
       expect(ids().last, 'shop_sec_food');
       final before = ids();
@@ -113,7 +113,7 @@ void main() {
       expect(ids(), before);
     });
 
-    test('suppression avec déplacement des produits (liste et נקנו)', () {
+    test('deletion with moving of the products (list and נקנו)', () {
       s.ensureDefaultSections();
       final p1 = add('חלב', 'shop_sec_food');
       final p2 = add('לחם', 'shop_sec_food');
@@ -128,7 +128,7 @@ void main() {
       expect(s.bought().map((p) => p.id), [p2]);
     });
 
-    test('suppression sans déplacement : produits supprimés', () {
+    test('deletion without moving: products deleted', () {
       s.ensureDefaultSections();
       final p1 = add('חלב', 'shop_sec_food');
       final p2 = add('לחם', 'shop_sec_food');
@@ -146,7 +146,7 @@ void main() {
   group('produits', () {
     setUp(() => s.ensureDefaultSections());
 
-    test('ajout et produits par section, triés par date de création', () {
+    test('add and products per section, sorted by creation date', () {
       final a = add('  חלב ', 'shop_sec_food', qty: ' 2 ', note: ' קל ', store: ' שופרסל ', agorot: 650);
       final b = add('סבון', 'shop_sec_clean');
       final c = add('לחם', 'shop_sec_food');
@@ -164,14 +164,14 @@ void main() {
       expect(s.toBuyCount, 3);
     });
 
-    test('produit orphelin : apparaît dans la première section', () {
+    test('orphan product: appears in the first section', () {
       final o = add('יתום', 'shop_sec_inexistante');
       expect(s.products('shop_sec_food').map((x) => x.id), [o]);
       expect(s.products('shop_sec_clean'), isEmpty);
       expect(s.products().map((x) => x.id), [o]);
     });
 
-    test('markBought : poubelle avec la date d\'achat', () {
+    test('markBought: trash with the purchase date', () {
       final a = add('חלב', 'shop_sec_food');
       s.markBought(a);
       final p = s.productById(a)!;
@@ -189,7 +189,7 @@ void main() {
       expect(q.agorot, 900);
     });
 
-    test('נקנו : plus récents d\'abord', () {
+    test('נקנו: most recent first', () {
       final a = add('א', 'shop_sec_food', agorot: 100);
       final b = add('ב', 'shop_sec_food', agorot: 250);
       final c = add('ג', 'shop_sec_food');
@@ -199,7 +199,7 @@ void main() {
       expect(s.bought().map((x) => x.id), [b, c, a]);
     });
 
-    test('updateProduct dans la liste', () {
+    test('updateProduct in the list', () {
       final a = add('חלב', 'shop_sec_food', agorot: 500);
       s.updateProduct(a, name: ' חלב 3% ', sectionId: 'shop_sec_clean', qty: '3', note: 'n', store: 'ס');
       final p = s.productById(a)!;
@@ -208,11 +208,11 @@ void main() {
       expect(s.productById(a)!.agorot, 700);
       s.updateProduct(a, clearPrice: true);
       expect(s.productById(a)!.agorot, isNull);
-      s.updateProduct('inconnu', name: 'x'); // sans effet, sans erreur
+      s.updateProduct('unknown', name: 'x'); // no effect, no error
       expect(hasItem(a), isFalse);
     });
 
-    test('restore : retour vierge dans la liste (nom, section et photo gardés)', () {
+    test('restore: back blank in the list (name, section and photo kept)', () {
       final a = add('אקונומיקה', 'shop_sec_clean', qty: '2', note: 'n', store: 'ש', agorot: 650);
       final img = s.addImage(Uint8List.fromList([1, 2, 3]));
       s.useImage(a, img);
@@ -228,16 +228,16 @@ void main() {
       expect(s.bought(), isEmpty);
     });
 
-    test('deleteProduct et undelete', () {
+    test('deleteProduct and undelete', () {
       final a = add('חלב', 'shop_sec_food');
       s.deleteProduct(a);
       expect(s.productById(a), isNull);
       expect(s.products(), isEmpty);
-      s.undelete([a, 'inconnu']);
+      s.undelete([a, 'unknown']);
       expect(s.productById(a), isNotNull);
     });
 
-    test('memories : dernières informations connues par nom', () {
+    test('memories: latest known information by name', () {
       now = DateTime(2026, 11, 1, 9);
       final p1 = s.addProduct('חלב', 'shop_sec_food', store: 'A', agorot: 100);
       s.markBought(p1, date: '2026-11-02');
@@ -248,7 +248,7 @@ void main() {
       s.markBought(p1, date: '2026-11-20', store: 'A', agorot: 150);
       m = s.memories()['חלב']!;
       expect([m.store, m.agorot, m.sectionId], ['A', 150, 'shop_sec_food']);
-      // un produit supprimé de la poubelle reste dans la mémoire
+      // a product deleted from the trash stays in the memory
       s.deleteProduct(p1);
       s.deleteProduct(p2);
       expect(s.memories()['חלב'], isNotNull);
@@ -256,7 +256,7 @@ void main() {
       expect(s.memoryFor('אחר'), isNull);
     });
 
-    test('stores : du plus fréquent au moins fréquent', () {
+    test('stores: from most to least frequent', () {
       add('1', 'shop_sec_food', store: 'A');
       add('2', 'shop_sec_food', store: 'C');
       add('3', 'shop_sec_food', store: 'A');
@@ -265,18 +265,18 @@ void main() {
       add('6', 'shop_sec_food', store: 'A');
       add('7', 'shop_sec_food');
       expect(s.stores(), ['A', 'C', 'B']);
-      s.deleteProduct(d); // les produits supprimés comptent encore
+      s.deleteProduct(d); // deleted products still count
       expect(s.stores(), ['A', 'C', 'B']);
     });
   });
 
-  group('lien avec le budget', () {
+  group('link with the budget', () {
     setUp(() {
       s.ensureDefaultSections();
       seedBudget();
     });
 
-    test('achat avec prix : documents items/shop_<id>', () {
+    test('purchase with a price: items/shop_<id> documents', () {
       final id = add('חלב', 'shop_sec_food', store: 'שופרסל', agorot: 1250);
       expect(hasItem(id), isFalse);
       s.markBought(id);
@@ -296,7 +296,7 @@ void main() {
       expect(s.budgetTotal('2026-10'), 0);
     });
 
-    test('sans magasin : la note est le nom ; date d\'achat explicite', () {
+    test('without a store: the note is the name; explicit purchase date', () {
       final id = add('לחם', 'shop_sec_food', agorot: 800);
       s.markBought(id, date: '2026-10-05');
       final it = item(id);
@@ -305,7 +305,7 @@ void main() {
       expect(it['day'], 5);
     });
 
-    test('sans prix : pas d\'achat dans le budget', () {
+    test('without a price: no purchase in the budget', () {
       final id = add('חלב', 'shop_sec_food');
       s.markBought(id);
       expect(hasItem(id), isFalse);
@@ -313,13 +313,13 @@ void main() {
       expect(s.docs['items'], isEmpty);
     });
 
-    test('prix zéro : pas d\'achat', () {
+    test('zero price: no purchase', () {
       final id = add('חלב', 'shop_sec_food', agorot: 0);
       s.markBought(id);
       expect(hasItem(id), isFalse);
     });
 
-    test('section avec budgetCat vide : pas d\'achat', () {
+    test('section with empty budgetCat: no purchase', () {
       s.setSectionBudgetCat('shop_sec_food', '');
       final id = add('חלב', 'shop_sec_food', agorot: 1000);
       s.markBought(id);
@@ -327,7 +327,7 @@ void main() {
       expect(s.budgetCategoryFor('shop_sec_food'), isNull);
     });
 
-    test('section reliée à une autre catégorie', () {
+    test('section linked to another category', () {
       s.docs['categories']!['cat_x'] = expenseCat('ניקיון', 9);
       s.setSectionBudgetCat('shop_sec_clean', 'cat_x');
       final id = add('סבון', 'shop_sec_clean', agorot: 3000);
@@ -336,14 +336,14 @@ void main() {
       expect(s.budgetCategoryNameOf(id), 'ניקיון');
     });
 
-    test('catégorie choisie inexistante : retour à « קניות »', () {
+    test('chosen category does not exist: back to "קניות"', () {
       s.setSectionBudgetCat('shop_sec_clean', 'disparue');
       final id = add('סבון', 'shop_sec_clean', agorot: 3000);
       s.markBought(id);
       expect(item(id)['categoryId'], shopCat);
     });
 
-    test('pas de catégorie « קניות » dans le budget : pas d\'achat', () {
+    test('no "קניות" category in the budget: no purchase', () {
       s.docs['categories']!.clear();
       expect(s.shoppingCategory, isNull);
       final id = add('חלב', 'shop_sec_food', agorot: 1000);
@@ -351,7 +351,7 @@ void main() {
       expect(hasItem(id), isFalse);
     });
 
-    test('shoppingCategory : trouvée par le nom même si l\'identifiant diffère', () {
+    test('shoppingCategory: found by name even if the id differs', () {
       s.docs['categories']![shopCat] = expenseCat('שם אחר', 4);
       s.docs['categories']!['cat_renamed_id'] = expenseCat('קניות', 5);
       expect(s.shoppingCategory!.id, 'cat_renamed_id');
@@ -360,25 +360,25 @@ void main() {
       expect(item(id)['categoryId'], 'cat_renamed_id');
     });
 
-    test('shoppingCategory : repli sur def_exp_05 si aucun nom ne correspond', () {
+    test('shoppingCategory: falls back to def_exp_05 if no name matches', () {
       s.docs['categories']![shopCat] = expenseCat('שם אחר', 4);
       expect(s.shoppingCategory!.id, shopCat);
       expect(s.shoppingCategory!.name, 'שם אחר');
     });
 
-    test('shoppingCategory : ignore les catégories supprimées', () {
+    test('shoppingCategory: ignores deleted categories', () {
       s.docs['categories']![shopCat] = {...expenseCat('קניות', 4), 'deleted': true};
       expect(s.shoppingCategory, isNull);
     });
 
-    test('budgetCategories : dépenses non archivées, triées', () {
+    test('budgetCategories: non-archived expenses, sorted', () {
       s.docs['categories']!['a'] = expenseCat('ב', 1);
       s.docs['categories']!['b'] = expenseCat('ארכיון', 0, archived: true);
       s.docs['categories']!['c'] = {'name': 'משכורת', 'kind': 'income', 'order': 0, 'archived': false, 'deleted': false};
       expect(s.budgetCategories().map((c) => c.id), ['a', shopCat]);
     });
 
-    test('undoBought : l\'achat du budget est marqué supprimé', () {
+    test('undoBought: the budget purchase is marked deleted', () {
       final id = add('חלב', 'shop_sec_food', agorot: 1000);
       s.markBought(id);
       s.undoBought(id);
@@ -390,7 +390,7 @@ void main() {
       expect(s.budgetTotal('2026-11'), 1000);
     });
 
-    test('restore puis nouvel achat : les deux dépenses restent dans le budget', () {
+    test('restore then new purchase: both expenses stay in the budget', () {
       final id = add('סבון', 'shop_sec_food', agorot: 1000);
       s.markBought(id, date: '2026-11-03');
       s.restore(id);
@@ -400,11 +400,11 @@ void main() {
       expect(itemsOf(id).length, 2);
       expect(s.budgetTotal('2026-11'), 2200);
       expect(s.budgetAmountOf(id), 1200);
-      s.updateProduct(id, agorot: 1300); // ne touche que le dernier achat
+      s.updateProduct(id, agorot: 1300); // only touches the last purchase
       expect(s.budgetTotal('2026-11'), 2300);
     });
 
-    test('updateProduct sur un produit acheté met l\'achat à jour', () {
+    test('updateProduct on a bought product updates the purchase', () {
       final id = add('חלב', 'shop_sec_food', agorot: 1000);
       s.markBought(id);
       s.updateProduct(id, agorot: 1800);
@@ -423,14 +423,14 @@ void main() {
       expect(item(id)['agorot'], 500);
     });
 
-    test('updateProduct : boughtAt ignoré pour un produit de la liste', () {
+    test('updateProduct: boughtAt ignored for a product in the list', () {
       final id = add('חלב', 'shop_sec_food', agorot: 1000);
       s.updateProduct(id, boughtAt: '2026-10-15');
       expect(s.productById(id)!.boughtAt, isNull);
       expect(hasItem(id), isFalse);
     });
 
-    test('deleteProduct garde l\'achat du budget', () {
+    test('deleteProduct keeps the budget purchase', () {
       final a = add('א', 'shop_sec_food', agorot: 1000);
       final b = add('ב', 'shop_sec_food', agorot: 2000);
       s.markBought(a);
@@ -440,7 +440,7 @@ void main() {
       expect(s.budgetTotal('2026-11'), 3000);
     });
 
-    test('_prepareBudget : montant déjà saisi à la main repris comme ligne', () {
+    test('_prepareBudget: amount already entered by hand carried over as a line', () {
       s.docs['entries']!['2026-11_$shopCat'] = {'ym': '2026-11', 'categoryId': shopCat, 'agorot': 5000, 'deleted': false};
       final id = add('חלב', 'shop_sec_food', agorot: 1200);
       s.markBought(id);
@@ -456,15 +456,15 @@ void main() {
       final entry = s.docs['entries']!['2026-11_$shopCat']!;
       expect(entry['agorot'], isNull);
       expect(s.outbox.containsKey('entries/2026-11_$shopCat'), isTrue);
-      // seuls les achats de l'application comptent dans le total des courses
+      // only the app\'s purchases count in the shopping total
       expect(s.budgetTotal('2026-11'), 1200);
-      // un deuxième achat ne recrée pas la ligne
+      // a second purchase does not recreate the line
       final id2 = add('לחם', 'shop_sec_food', agorot: 700);
       s.markBought(id2);
       expect(liveItems(), 3);
     });
 
-    test('_prepareBudget : rien si le budget a déjà des lignes pour ce mois et cette catégorie', () {
+    test('_prepareBudget: nothing if the budget already has lines for this month and category', () {
       s.docs['entries']!['2026-11_$shopCat'] = {'ym': '2026-11', 'categoryId': shopCat, 'agorot': 5000, 'deleted': false};
       s.docs['items']!['budget_item'] = {'ym': '2026-11', 'categoryId': shopCat, 'agorot': 300, 'deleted': false};
       final id = add('חלב', 'shop_sec_food', agorot: 1200);
@@ -473,7 +473,7 @@ void main() {
       expect(s.docs['entries']!['2026-11_$shopCat']!['agorot'], 5000);
     });
 
-    test('_prepareBudget : rien pour un autre mois, entrée vide ou supprimée', () {
+    test('_prepareBudget: nothing for another month, empty or deleted entry', () {
       s.docs['entries']!['2026-10_$shopCat'] = {'ym': '2026-10', 'categoryId': shopCat, 'agorot': 5000, 'deleted': false};
       s.docs['entries']!['2026-11_$shopCat'] = {'ym': '2026-11', 'categoryId': shopCat, 'agorot': null, 'deleted': false};
       final id = add('חלב', 'shop_sec_food', agorot: 1200);
@@ -489,8 +489,8 @@ void main() {
     });
   });
 
-  group('catégorie au nom du magasin', () {
-    test('un achat chez « אושר עד » va dans la catégorie « אושר עד » du budget', () {
+  group('category named after the store', () {
+    test('a purchase at "אושר עד" goes into the budget category "אושר עד"', () {
       seedBudget();
       s.docs['categories']!['osher'] = expenseCat('אושר עד', 10);
       s.ensureDefaultSections();
@@ -502,7 +502,7 @@ void main() {
       expect(item(id)['note'], 'טונה – אושר עד');
     });
 
-    test('magasin sans catégorie : קניות ; section sans budget : rien', () {
+    test('store without a category: קניות; section without budget: nothing', () {
       seedBudget();
       s.docs['categories']!['osher'] = expenseCat('אושר עד', 10);
       s.ensureDefaultSections();
@@ -515,7 +515,7 @@ void main() {
       expect(hasItem(b), isFalse);
     });
 
-    test('changer le magasin dans נקנו change la catégorie', () {
+    test('changing the store in נקנו changes the category', () {
       seedBudget();
       s.docs['categories']!['yoh'] = expenseCat('יוחננוף', 11);
       s.ensureDefaultSections();
@@ -528,12 +528,12 @@ void main() {
     });
   });
 
-  group('magasins du budget', () {
-    test('stores() fusionne les produits et le champ store des achats du budget', () {
+  group('budget stores', () {
+    test('stores() merges the products and the store field of the budget purchases', () {
       s.ensureDefaultSections();
       add('חלב', 'shop_sec_food', store: 'רמי לוי');
       add('לחם', 'shop_sec_food', store: ' אושר עד ');
-      // achats du budget : saisis à la main ou envoyés par l'application
+      // budget purchases: entered by hand or sent by the app
       s.applyRemote('items', 'm1', {'ym': '2026-11', 'categoryId': 'c', 'agorot': 100, 'note': 'x',
         'store': 'אושר עד', 'deleted': false});
       s.applyRemote('items', 'm2', {'ym': '2026-11', 'categoryId': 'c', 'agorot': 100, 'note': 'x',
@@ -544,12 +544,12 @@ void main() {
         'store': 'שופרסל', 'deleted': true});
       s.applyRemote('items', 'm5', {'ym': '2026-11', 'categoryId': 'c', 'agorot': 100, 'note': 'x', 'deleted': false});
       s.applyRemote('items', 'm6', {'ym': '2026-11', 'categoryId': 'c', 'agorot': 100, 'store': '  ', 'deleted': false});
-      expect(s.stores(), ['אושר עד', 'יוחננוף', 'רמי לוי']); // à égalité : ordre alphabétique
+      expect(s.stores(), ['אושר עד', 'יוחננוף', 'רמי לוי']); // on a tie: alphabetical order
     });
   });
 
-  group('liste des magasins partagée', () {
-    test('stores() : liste partagée d\'abord (ordre), puis les autres par usage', () {
+  group('shared store list', () {
+    test('stores(): shared list first (order), then the others by usage', () {
       s.ensureDefaultSections();
       s.applyRemote('settings', 'store_b', {'type': 'shop_store', 'name': 'יוחננוף', 'order': 1, 'deleted': false});
       s.applyRemote('settings', 'store_a', {'type': 'shop_store', 'name': ' אושר עד ', 'order': 0, 'deleted': false});
@@ -562,25 +562,25 @@ void main() {
       expect(s.stores(), ['אושר עד', 'יוחננוף', 'רמי לוי', 'שופרסל']);
     });
 
-    test('magasin retiré de la liste dans le budget : plus proposé, même s\'il a servi', () {
+    test('store removed from the list in the budget: no longer suggested, even if it was used', () {
       s.ensureDefaultSections();
       seedBudget();
-      s.applyRemote('settings', 'store_t', {'type': 'shop_store', 'name': 'test magasin', 'order': 0, 'deleted': false});
+      s.applyRemote('settings', 'store_t', {'type': 'shop_store', 'name': 'test store', 'order': 0, 'deleted': false});
       final a = add('חלב', 'shop_sec_food');
-      s.markBought(a, store: 'test magasin', agorot: 100);
+      s.markBought(a, store: 'test store', agorot: 100);
       s.acknowledge(Map.of(s.outbox));
-      expect(s.stores(), ['test magasin']);
-      // supprimé dans l'application de budget
-      s.applyRemote('settings', 'store_t', {'type': 'shop_store', 'name': 'test magasin', 'order': 0, 'deleted': true});
+      expect(s.stores(), ['test store']);
+      // deleted in the budget app
+      s.applyRemote('settings', 'store_t', {'type': 'shop_store', 'name': 'test store', 'order': 0, 'deleted': true});
       expect(s.savedStores(), isEmpty);
       expect(s.stores(), isEmpty);
-      // retapé ici au moment d'un achat : il revient dans la liste
+      // retyped here at the time of a purchase: it comes back in the list
       final b = add('לחם', 'shop_sec_food');
-      s.markBought(b, store: 'test magasin');
-      expect(s.stores(), ['test magasin']);
+      s.markBought(b, store: 'test store');
+      expect(s.stores(), ['test store']);
     });
 
-    test('un magasin tapé au moment de l\'achat est ajouté à la liste partagée', () {
+    test('a store typed at the time of purchase is added to the shared list', () {
       s.ensureDefaultSections();
       seedBudget();
       s.applyRemote('settings', 'store_a', {'type': 'shop_store', 'name': 'אושר עד', 'order': 0, 'deleted': false});
@@ -593,12 +593,12 @@ void main() {
       expect(added.value, {'type': 'shop_store', 'name': 'רמי לוי', 'order': 1, 'deleted': false});
       expect(s.outbox.containsKey('settings/${added.key}'), isTrue);
       expect(item(a)['store'], 'רמי לוי');
-      // déjà dans la liste : pas de doublon
+      // already in the list: no duplicate
       final b = add('לחם', 'shop_sec_food');
       s.markBought(b, store: 'אושר עד');
       s.updateProduct(b, store: 'רמי לוי');
       expect(s.savedStores(), ['אושר עד', 'רמי לוי']);
-      // sans magasin : rien d'ajouté
+      // without a store: nothing added
       final c = add('מים', 'shop_sec_food');
       s.markBought(c, store: '  ');
       expect(s.savedStores().length, 2);
@@ -611,7 +611,7 @@ void main() {
       seedBudget();
     });
 
-    test('chaque achat est gardé, même après « להחזיר לרשימה » et suppression', () {
+    test('every purchase is kept, even after "להחזיר לרשימה" and deletion', () {
       final a = add('סבון', 'shop_sec_clean');
       s.markBought(a, store: 'רמי לוי', agorot: 1000, date: '2026-11-03');
       expect(s.history().length, 1);
@@ -630,7 +630,7 @@ void main() {
       expect(s.history().length, 2);
     });
 
-    test('modifier l\'achat met à jour sa ligne ; « ביטול » la retire', () {
+    test('editing the purchase updates its line; "ביטול" removes it', () {
       final a = add('חלב', 'shop_sec_food');
       s.markBought(a, agorot: 500);
       s.updateProduct(a, store: 'שופרסל', agorot: 650, boughtAt: '2026-11-10');
@@ -641,7 +641,7 @@ void main() {
       expect(s.docs['settings']![h.id]!['deleted'], isTrue);
     });
 
-    test('supprimer une ligne de l\'historique ne touche pas au budget', () {
+    test('deleting a history line does not touch the budget', () {
       final a = add('חלב', 'shop_sec_food');
       s.markBought(a, agorot: 500);
       final h = s.history().single;
@@ -653,8 +653,8 @@ void main() {
     });
   });
 
-  group('contrat partagé', () {
-    test('un achat modifié garde les champs ajoutés par le budget', () {
+  group('shared contract', () {
+    test('an edited purchase keeps the fields added by the budget', () {
       s.ensureDefaultSections();
       seedBudget();
       final a = add('חלב', 'shop_sec_food');
@@ -671,7 +671,7 @@ void main() {
   });
 
   group('photos', () {
-    test('ajout, lecture, remplacement et suppression de la photo', () {
+    test('add, read, replace and delete the photo', () {
       s.ensureDefaultSections();
       final a = add('סיף', 'shop_sec_clean');
       expect(s.productById(a)!.imageId, isNull);
@@ -682,14 +682,14 @@ void main() {
       s.setProductImage(a, Uint8List.fromList([1]));
       final img2 = s.productById(a)!.imageId!;
       expect(img2, isNot(img1));
-      expect(s.imageBytes(img1), isNull); // plus utilisée : effacée
+      expect(s.imageBytes(img1), isNull); // no longer used: deleted
       expect(s.docs['settings']![img1]!['deleted'], isTrue);
       s.setProductImage(a, null);
       expect(s.productById(a)!.imageId, isNull);
       expect(s.imageBytes(img2), isNull);
     });
 
-    test('photo partagée : pas effacée tant qu\'un autre produit s\'en sert ; mémoire', () {
+    test('shared photo: not deleted while another product uses it; memory', () {
       s.ensureDefaultSections();
       final a = add('אורז', 'shop_sec_food');
       s.setProductImage(a, Uint8List.fromList([5]));
@@ -705,15 +705,15 @@ void main() {
   });
 
   group('synchronisation locale', () {
-    test('applyRemote ignoré tant qu\'une écriture locale attend ; acknowledge', () {
+    test('applyRemote ignored while a local write is waiting; acknowledge', () {
       s.ensureDefaultSections();
       final id = add('חלב', 'shop_sec_food');
-      s.applyRemote('settings', id, {'type': 'shop_product', 'name': 'ancien', 'deleted': false});
+      s.applyRemote('settings', id, {'type': 'shop_product', 'name': 'old', 'deleted': false});
       expect(s.productById(id)!.name, 'חלב');
       final sent = {'settings/$id': Map<String, dynamic>.from(s.outbox['settings/$id']!)};
       s.acknowledge(sent);
       expect(s.outbox.containsKey('settings/$id'), isFalse);
-      // modifié entre-temps : reste en attente
+      // modified in the meantime: stays pending
       final id2 = add('לחם', 'shop_sec_food');
       final sent2 = {'settings/$id2': Map<String, dynamic>.from(s.outbox['settings/$id2']!)};
       s.renameSection('shop_sec_food', 'x');
@@ -722,7 +722,7 @@ void main() {
       expect(s.outbox.containsKey('settings/$id2'), isTrue);
     });
 
-    test('onLocalWrite appelé à chaque modification', () {
+    test('onLocalWrite called on every modification', () {
       var n = 0;
       s.onLocalWrite = () => n++;
       s.ensureDefaultSections();

@@ -1,46 +1,71 @@
-# קניות לבית — liste de courses du foyer (Android)
+# קניות לבית — household shopping list (Android)
 
-Application Flutter de liste de courses pour un foyer, interface en hébreu, synchronisée entre
-plusieurs téléphones par Firebase (Firestore + connexion e-mail), et reliée à une application de
-budget qui utilise le même projet Firebase.
+A Flutter shopping-list app for a household, with a Hebrew user interface. It syncs between the
+household's phones through Firebase (e-mail / password accounts) and is linked to a household
+budget app that uses the same data.
 
-Ce dépôt est la **version publique** : aucun secret (pas de clé de signature, pas de configuration
-Firebase, pas d'adresse e-mail). Ces éléments sont fournis au moment de la fabrication.
+This is the public version of the project: it contains no secrets (no Firebase configuration,
+no allowed e-mail addresses, no API keys, no signing keys).
 
-## Fonctions
-- Sections (alimentation, ménage, hygiène, électroménager, vêtements, maison, divers) :
-  renommer, ajouter, réordonner, changer l'icône ; les mêmes sections dans les trois onglets.
-- **רשימת קניות** : produits à acheter par section, avec photo, quantité et note.
-- Cocher un produit : magasin, prix et date facultatifs ; il passe dans **נקנו**.
-- **נקנו** : « להחזיר לרשימה » remet le produit vierge dans la liste.
-- **היסטוריה** : tous les achats, par section et par mois, avec totaux et recherche.
-- Une photo par produit, synchronisée ; magasins proposés automatiquement.
-- Fonctionne hors ligne : les changements partent au retour d'Internet.
-- Un achat avec un prix devient une ligne de dépense dans le budget partagé
-  (catégorie au nom du magasin si elle existe, sinon celle de la section).
+## Features
+- Sections (food and groceries, cleaning, hygiene and personal care, electrical appliances,
+  clothing, kitchen and household items, miscellaneous by default): rename, add, reorder and
+  change the icon. The same sections appear in the three tabs.
+- **Shopping list (רשימת קניות)**: products to buy, per section, with photo, quantity and note.
+- Checking a product off: store, price and date are optional; it moves to **Bought (נקנו)**.
+- **Bought (נקנו)**: "return to list" puts the product back in the list, blank (for recurring shopping).
+- **History (היסטוריה)**: all purchases, by section and by month, with totals and search.
+- One photo per product (camera or gallery), synchronised.
+- **Receipt scanning**: photograph a receipt and the AI reads the store, the date and the items.
+  The items are matched to the sections and categories, and one budget line is created per
+  receipt and per category.
+- **Shopping list from product photos**: photograph products (for example the empty ones in the
+  kitchen) and the AI recognises them and adds them to the list; the user enters the quantities.
+- Suggested stores: a list shared with the budget app (`settings/store_*`), then the stores already used.
+- Works offline: changes are sent when the connection comes back.
 
-## Fabriquer l'APK
-```bash
-flutter create --platforms=android --org com.exemple --project-name courses_mobile .
-flutter pub get
-python3 tool/patch_android.py
-flutter build apk --release \
-  --dart-define=FIREBASE_API_KEY=<clé web Firebase> \
-  --dart-define=FIREBASE_PROJECT_ID=<projet Firebase> \
-  --dart-define=ALLOWED_EMAILS=<adresse1>,<adresse2>
+## Link with the budget app
+- A purchase with a price becomes a line of the monthly calculator in the budget app: in the
+  budget category named after the store if it exists, otherwise in the category of the section
+  (a "shopping" category by default).
+- "Cancel" right after checking a product off removes the purchase; putting it back in the list
+  or deleting it keeps the purchase.
+- A scanned receipt creates one budget line per receipt and per category.
+- Data lives under `budgets/main`: `settings/shop_*` (sections, products, photos, history),
+  `settings/store_*` (stores), `items/shop_*` (purchases). No Firestore rule needs to change.
+- The exact data contract shared with the budget app is described in [SHARED_FORMAT.md](SHARED_FORMAT.md).
+
+## Building
+The app needs these values at build time, passed with `--dart-define`:
+
 ```
-Sans `FIREBASE_*`, l'application fonctionne sans synchronisation. Sans `ALLOWED_EMAILS`, toutes les
-adresses peuvent se connecter. Pour signer avec votre propre clé, placez `ci/upload-keystore.jks`
-et `ci/key.properties` (ignorés par git) ; sinon l'APK est signé avec la clé de débogage.
+flutter build apk --release \
+  --dart-define=FIREBASE_API_KEY=... \
+  --dart-define=FIREBASE_PROJECT_ID=... \
+  --dart-define=ALLOWED_EMAILS=a@example.com,b@example.com \
+  --dart-define=GEMINI_API_KEY=...
+```
 
-Le script `ci/build_android.sh` fait tout cela (analyse, tests, APK) ; il est lancé par
-`.github/workflows/android.yml` à chaque envoi.
+- `FIREBASE_API_KEY`, `FIREBASE_PROJECT_ID`: the Firebase project used for sync and sign-in.
+- `ALLOWED_EMAILS`: comma-separated list of the e-mail addresses allowed to sign in.
+- `GEMINI_API_KEY`: key for the Gemini API, used for receipt scanning and product photos.
 
-## Organisation du code
-| Fichier | Rôle |
+The signing keys (`ci/upload-keystore.jks`, `ci/key.properties`) and any key files are
+git-ignored and never committed. Without them the release APK is signed with the debug key.
+
+`.github/workflows/android.yml` (script `ci/build_android.sh`) runs the analysis and the tests and
+builds a test APK on every push to `main`. The log of each build is pushed to the `ci-logs` branch.
+
+## Code layout
+| File | Role |
 |---|---|
-| `lib/store.dart` | données locales, file d'envoi, historique, photos, lien avec le budget |
-| `lib/sync.dart`, `lib/firestore.dart`, `lib/auth.dart` | synchronisation, Firestore (REST), connexion |
-| `lib/config.dart` | configuration lue au moment de la fabrication (`--dart-define`) |
-| `lib/ui/` | écrans : liste, נקנו, היסטוריה, sections, connexion |
-| `test/` | tests des données et de la synchronisation |
+| `lib/store.dart` | local data, upload queue, history, photos, link with the budget |
+| `lib/sync.dart`, `lib/firestore.dart`, `lib/auth.dart` | synchronisation, Firestore (REST), sign-in |
+| `lib/receipt_ai.dart`, `lib/product_ai.dart` | Gemini prompts and parsing for receipts and product photos |
+| `lib/config.dart` | Firebase identifiers and allowed e-mail addresses (from `--dart-define`) |
+| `lib/texts.dart` | all user-visible texts (Hebrew) |
+| `lib/ui/` | screens: list, bought, history, sections, receipt, photo list, sign-in |
+| `ci/`, `tool/patch_android.py` | Android build script and post-`flutter create` patches |
+| `test/` | tests for the data, the synchronisation and the AI parsing |
+
+No household data (lists, purchases, photos) is stored in this repository: it all lives in Firebase.

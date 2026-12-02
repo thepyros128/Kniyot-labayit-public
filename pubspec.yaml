@@ -1,7 +1,7 @@
 name: courses_mobile
-description: "קניות לבית — liste de courses du foyer synchronisée, reliée au budget."
+description: "קניות לבית — synced household shopping list, linked to the budget."
 publish_to: 'none'
-version: 1.4.0+1
+version: 1.6.1+1
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
@@ -14,6 +14,7 @@ dependencies:
   http: ^1.2.0
   path_provider: ^2.1.0
   image_picker: ^1.1.2
+  image: ^4.2.0
 
 dev_dependencies:
   flutter_test:

@@ -1,5 +1,5 @@
-/// Synchronisation : envoie les modifications locales, puis récupère celles des
-/// autres appareils. Fonctionne sans Internet (tout est gardé en attente).
+/// Synchronisation: sends the local changes, then fetches those of the
+/// other devices. Works without Internet (everything is kept pending).
 library;
 
 import 'dart:async';
@@ -28,7 +28,7 @@ class SyncEngine extends ChangeNotifier {
   bool _running = false;
   bool _again = false;
 
-  /// Marge de recouvrement pour ne rien manquer (les doublons sont sans effet).
+  /// Overlap margin so as not to miss anything (duplicates have no effect).
   static const overlap = Duration(seconds: 10);
 
   bool get hasPending => store.outbox.isNotEmpty;
@@ -94,14 +94,14 @@ class SyncEngine extends ChangeNotifier {
   }
 
   Future<void> _once(RemoteStore r) async {
-    // 1. Envoyer ce qui attend
+    // 1. Send what is waiting
     if (store.outbox.isNotEmpty) {
       final sent = Map<String, Map<String, dynamic>>.from(
           store.outbox.map((k, v) => MapEntry(k, Map<String, dynamic>.from(v))));
       await r.commit(sent);
       store.acknowledge(sent);
     }
-    // 2. Récupérer les changements des autres appareils
+    // 2. Fetch the changes from the other devices
     for (final col in collections) {
       final since = store.cursors[col];
       String? sinceIso;
@@ -117,10 +117,10 @@ class SyncEngine extends ChangeNotifier {
       }
       if (maxSeen != null) store.cursors[col] = maxSeen.toUtc().toIso8601String();
     }
-    // 3. Premier démarrage : sections par défaut si aucun appareil ne les a encore créées.
-    //    Seulement après avoir reçu les données du serveur (pas de doublon, pas de
-    //    section supprimée ailleurs recréée). Les catégories du budget ne sont jamais
-    //    créées par cette application.
+    // 3. First start: default sections if no device has created them yet.
+    //    Only after receiving the server data (no duplicates, no
+    //    section deleted elsewhere recreated). The budget's categories are never
+    //    created by this app.
     store.initialSyncDone = true;
     if (!store.hasSectionDocs && store.ensureDefaultSections()) {
       final sent = Map<String, Map<String, dynamic>>.from(store.outbox);

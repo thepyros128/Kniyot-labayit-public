@@ -1,11 +1,11 @@
-/// Textes de l'interface (hébreu) et sections par défaut.
+/// Interface texts (Hebrew) and default sections.
 library;
 
 const appName = 'קניות לבית';
-const appVersion = '1.4.0';
+const appVersion = '1.6.1';
 
-/// Sections créées au départ (identifiants fixes, donc pas de doublon entre
-/// appareils ; toutes renommables). (id, nom, icône)
+/// Sections created at the start (fixed ids, so no duplicates between
+/// devices; all can be renamed). (id, name, icon)
 const defaultSections = <(String, String, String)>[
   ('shop_sec_food', 'מזון ומכולת', 'food'),
   ('shop_sec_clean', 'ניקיון', 'clean'),
@@ -16,13 +16,13 @@ const defaultSections = <(String, String, String)>[
   ('shop_sec_other', 'שונות', 'other'),
 ];
 
-/// Icônes possibles d'une section (clé enregistrée dans Firestore).
+/// Possible icons for a section (key stored in Firestore).
 const sectionIcons = ['food', 'clean', 'hygiene', 'electric', 'clothes', 'home', 'baby', 'pet', 'garden', 'tools',
   'gift', 'pharmacy', 'other'];
 
-/// Nom de la catégorie du budget qui reçoit les achats par défaut.
+/// Name of the budget category that receives purchases by default.
 const budgetShoppingName = 'קניות';
-/// Identifiant d'origine de « קניות » dans l'application de budget.
+/// Original id of "קניות" in the budget app.
 const budgetShoppingDefaultId = 'def_exp_05';
 
 const months = <int, String>{
@@ -41,7 +41,7 @@ const kTexts = <String, String>{
   's_error': 'שגיאת סנכרון',
   's_last': 'סנכרון אחרון: ',
   'm_logout': 'יציאה מהחשבון',
-  // connexion
+  // sign-in
   'l_title': 'כניסה',
   'l_email': 'כתובת דוא״ל',
   'l_password': 'סיסמה',
@@ -63,11 +63,11 @@ const kTexts = <String, String>{
   'e_many': 'יותר מדי ניסיונות. יש לנסות שוב בעוד כמה דקות.',
   'e_network': 'אין חיבור לאינטרנט.',
   'e_unknown': 'אירעה שגיאה: ',
-  // généraux
+  // general
   'ok': 'אישור', 'cancel': 'ביטול', 'yes': 'כן', 'no': 'לא', 'close': 'סגירה', 'save': 'שמירה',
   'invalid': 'סכום לא תקין',
   'undo': 'ביטול',
-  // navigation et menu
+  // navigation and menu
   'nav_list': 'רשימת קניות',
   'nav_bought': 'נקנו',
   'nav_history': 'היסטוריה',
@@ -82,7 +82,7 @@ const kTexts = <String, String>{
   'm_theme_dark': 'מצב כהה',
   'm_theme_light': 'מצב בהיר',
   'm_version': 'גרסה',
-  // liste
+  // list
   'li_section_empty': 'אין מוצרים במדור הזה',
   'li_no_sections': 'אין מדורים עדיין.',
   'li_section_add': 'הוספה למדור',
@@ -96,7 +96,7 @@ const kTexts = <String, String>{
   'p_name_empty': 'יש להזין שם מוצר',
   'p_deleted': 'המוצר נמחק',
   'p_no_sections': 'אין מדורים. יש להוסיף מדור בניהול מדורים.',
-  // « נקנה »
+  // "נקנה"
   'bt_title': 'נקנה',
   'bt_store': 'חנות (לא חובה)',
   'bt_price': 'מחיר כולל (₪) – לא חובה',
@@ -116,14 +116,14 @@ const kTexts = <String, String>{
   'bo_in_budget': 'בתקציב: {c}',
   'bo_not_budget': 'לא נשלח לתקציב',
   'bo_edit_title': 'עריכת קנייה',
-  // תמונות
+  // images
   'ph_title': 'תמונה',
   'ph_none': 'אין תמונה',
   'ph_camera': 'צילום',
   'ph_gallery': 'מהגלריה',
   'ph_remove': 'הסרת התמונה',
   'ph_error': 'לא ניתן לקבל את התמונה',
-  // מדורים
+  // sections
   'sec_title': 'ניהול מדורים',
   'sec_hint': 'אפשר לשנות את שמות המדורים בחופשיות, והמוצרים לא יושפעו. גררו בידית כדי לשנות את הסדר.',
   'sec_rename': 'שינוי שם',
@@ -140,11 +140,64 @@ const kTexts = <String, String>{
   'sec_move': 'להעביר למדור אחר',
   'sec_del_all': 'למחוק אותם',
   'sec_budget_title': 'לאן נרשמות הקניות של המדור «{n}»?',
+  // receipt (photo)
+  'rc_tooltip': 'צילום קבלה',
+  'rc_title': 'צילום קבלה',
+  'rc_review_title': 'בדיקת הקבלה',
+  'rc_hint_parts': 'קבלה ארוכה? אפשר לצלם כמה חלקים של אותה קבלה, לפי הסדר.',
+  'rc_hint_crop': 'אפשר לחתוך את החלק התחתון (פרטי כרטיס האשראי) לפני השליחה',
+  'rc_photo_n': 'תמונה {n}',
+  'rc_up': 'הזזה למעלה',
+  'rc_down': 'הזזה למטה',
+  'rc_cut_top': 'חיתוך מלמעלה',
+  'rc_cut_bottom': 'חיתוך מלמטה',
+  'rc_read': 'קריאת הקבלה',
+  'rc_reading': 'קורא את הקבלה… (עד דקה)',
+  'rc_err_title': 'לא הצלחתי לקרוא את הקבלה',
+  'rc_err_quota': 'המכסה היומית החינמית נגמרה. אפשר לנסות שוב מאוחר יותר, או להוסיף את המוצרים ידנית.',
+  'rc_err_network': 'אין חיבור לאינטרנט, או שהשרת לא הגיב. בדקו את החיבור ונסו שוב.',
+  'rc_err_key': 'מפתח השירות חסר או לא תקין. אפשר להוסיף את המוצרים ידנית.',
+  'rc_err_busy': 'השירות עמוס כרגע. נסו שוב בעוד כמה דקות.',
+  'rc_err_unreadable': 'לא הצלחתי לקרוא את הקבלה. נסו לצלם שוב תמונה ברורה, ישרה ושטוחה.',
+  'rc_back_confirm': 'לחזור לתמונות? השינויים בקבלה לא יישמרו.',
+  'rc_store': 'חנות',
+  'rc_store_required': 'יש להזין שם חנות',
+  'rc_store_unknown': 'שם החנות לא זוהה בקבלה – אפשר לבחור חנות מהרשימה או להקליד שם.',
+  'rc_lines': 'מוצרים',
+  'rc_name': 'שם המוצר',
+  'rc_qty': 'כמות',
+  'rc_price': 'מחיר',
+  'rc_check': 'כדאי לבדוק',
+  'rc_delete_line': 'מחיקת שורה',
+  'rc_add_line': 'הוספת שורה',
+  'rc_from_list': 'מהרשימה: {n}',
+  'rc_unlink': 'ניתוק מהרשימה',
+  'rc_summary': 'סיכום',
+  'rc_sum_lines': 'סכום השורות',
+  'rc_total_read': 'סכום שנקרא בקבלה',
+  'rc_differs': 'הסכום שונה מהקבלה (הפרש {d}) – כדאי לבדוק את השורות',
+  'rc_to_budget': 'לאן זה נרשם בתקציב',
+  'rc_no_budget': 'לא נשלח לתקציב',
+  'rc_no_lines': 'אין שורות לשמירה',
+  'rc_saved': 'הקבלה נשמרה ({n} מוצרים)',
   // budget
   'b_previous': 'סכום שהוזן לפני הקניות מהאפליקציה',
   'b_none': 'לא לשלוח לתקציב',
   'b_default': 'ברירת מחדל ({c})',
   'b_missing': 'הקטגוריה «קניות» לא נמצאה בתקציב',
+  // list from photo
+  'pl_tooltip': 'רשימה מצילום',
+  'pl_title': 'רשימה מצילום',
+  'pl_review_title': 'המוצרים שזוהו',
+  'pl_hint': 'צלמו את המוצרים שצריך לקנות – אפשר כמה מוצרים בתמונה אחת',
+  'pl_reading': 'מזהה את המוצרים…',
+  'pl_none': 'לא מצאתי מוצרים בתמונה. נסו לצלם מקרוב יותר, באור טוב.',
+  'pl_more': 'צילום נוסף',
+  'pl_add': 'להוסיף',
+  'pl_already': 'כבר ברשימה',
+  'pl_confirm': 'הוספה לרשימה ({n})',
+  'pl_added': 'נוספו {n} מוצרים לרשימה',
+  'pl_back_confirm': 'לחזור אחורה? המוצרים שזוהו לא יתווספו.',
 };
 
 String t(String key, [Map<String, String> args = const {}]) {

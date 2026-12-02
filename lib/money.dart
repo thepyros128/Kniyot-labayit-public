@@ -1,5 +1,5 @@
-/// Montants exacts : tout est stocké en agorot entières (1 ₪ = 100 agorot).
-/// Aucun calcul n'utilise de nombres à virgule flottante.
+/// Exact amounts: everything is stored as whole agorot (1 ₪ = 100 agorot).
+/// No calculation uses floating-point numbers.
 library;
 
 class InvalidAmount implements Exception {
@@ -19,8 +19,8 @@ String _clean(String s) => s
     .replaceAll('‏', '')
     .replaceAll(_spaces, '');
 
-/// Convertit une saisie en agorot ; renvoie null pour une case vide.
-/// Accepte « 12000 », « 12 000 », « 12000,50 », « 12000.5 », « 12,000.50 ».
+/// Converts typed input to agorot; returns null for an empty cell.
+/// Accepts "12000", "12 000", "12000,50", "12000.5", "12,000.50".
 int? parseAmount(String? text) {
   if (text == null) return null;
   var s = _clean(text.trim());
@@ -41,8 +41,8 @@ int? parseAmount(String? text) {
   return negative ? -v : v;
 }
 
-/// Comme parseAmount, avec additions et soustractions : « 1200+350 », « 1 200 + 350,50 - 20 ».
-/// Un signe en fin de saisie (« 1200+ », pendant la frappe) est ignoré.
+/// Like parseAmount, with additions and subtractions: "1200+350", "1 200 + 350,50 - 20".
+/// A trailing sign ("1200+", while typing) is ignored.
 int? parseExpression(String? text) {
   if (text == null) return null;
   var s = _clean(text).replaceAll('−', '-');
@@ -51,7 +51,7 @@ int? parseExpression(String? text) {
     s = s.substring(0, s.length - 1);
   }
   if (s.isEmpty) return null;
-  // découpe en termes signés
+  // split into signed terms
   final terms = <String>[];
   final ops = <String>[];
   var current = StringBuffer();
@@ -87,7 +87,7 @@ String _group(int n) {
   return b.toString();
 }
 
-/// « 12,000.00 ₪ » ; un montant vide vaut 0.
+/// "12,000.00 ₪"; an empty amount counts as 0.
 String formatAmount(int? agorot, {bool symbol = true}) {
   final a = agorot ?? 0;
   final sign = a < 0 ? '-' : '';
@@ -96,7 +96,7 @@ String formatAmount(int? agorot, {bool symbol = true}) {
   return symbol ? '$s ₪' : s;
 }
 
-/// Format d'édition : « 12000.50 » (vide si null).
+/// Edit format: "12000.50" (empty if null).
 String formatPlain(int? agorot) {
   if (agorot == null) return '';
   final sign = agorot < 0 ? '-' : '';
@@ -104,5 +104,5 @@ String formatPlain(int? agorot) {
   return '$sign${abs ~/ 100}.${(abs % 100).toString().padLeft(2, '0')}';
 }
 
-/// Montant pour Excel : nombre décimal (12000.5).
+/// Amount for Excel: decimal number (12000.5).
 double toDecimal(int agorot) => agorot / 100;

@@ -1,17 +1,20 @@
 import 'package:flutter/material.dart';
 
 import '../auth.dart';
+import '../receipt_ai.dart';
 import '../store.dart';
 import '../sync.dart';
 import '../texts.dart';
 import 'bought_page.dart';
 import 'history_page.dart';
 import 'list_page.dart';
+import 'photo_list_page.dart';
+import 'receipt_page.dart';
 import 'sections_page.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
-/// Thème choisi sur cet appareil (clair / sombre), retenu dans les préférences locales.
+/// Theme chosen on this device (light / dark), kept in the local preferences.
 class ThemeController extends ValueNotifier<ThemeMode> {
   ThemeController(this.store) : super(store.local['theme'] == 'dark' ? ThemeMode.dark : ThemeMode.light);
   final ShopStore store;
@@ -22,7 +25,7 @@ class ThemeController extends ValueNotifier<ThemeMode> {
   }
 }
 
-/// Écran principal : barre du haut + deux onglets (liste, נקנו).
+/// Main screen: top bar + two tabs (list, נקנו).
 class Shell extends StatefulWidget {
   const Shell({super.key, required this.store, required this.sync, this.auth, required this.theme});
   final ShopStore store;
@@ -90,6 +93,32 @@ class _ShellState extends State<Shell> {
     );
   }
 
+  Future<void> _scanReceipt() async {
+    FocusScope.of(context).unfocus();
+    final messenger = ScaffoldMessenger.of(context);
+    final rid = await Navigator.push<String>(
+        context, MaterialPageRoute<String>(builder: (_) => ReceiptPage(store: store)));
+    if (rid == null) return;
+    final n = store.history().where((h) => h.receiptId == rid).length;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: HText(t('rc_saved', {'n': '$n'})),
+        action: SnackBarAction(label: t('undo'), onPressed: () => store.undoReceipt(rid)),
+      ));
+  }
+
+  Future<void> _photoList() async {
+    FocusScope.of(context).unfocus();
+    final messenger = ScaffoldMessenger.of(context);
+    final n = await Navigator.push<int>(
+        context, MaterialPageRoute<int>(builder: (_) => PhotoListPage(store: store)));
+    if (n == null || n <= 0) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: HText(t('pl_added', {'n': '$n'}))));
+  }
+
   Future<void> _menu(String key) async {
     FocusScope.of(context).unfocus();
     switch (key) {
@@ -120,6 +149,18 @@ class _ShellState extends State<Shell> {
           appBar: AppBar(
             title: HText(_index == 0 ? appName : (_index == 1 ? t('nav_bought') : t('nav_history'))),
             actions: [
+              if (_index == 0 && receiptScanAvailable)
+                IconButton(
+                  icon: const Icon(Icons.add_a_photo_outlined),
+                  tooltip: t('pl_tooltip'),
+                  onPressed: _photoList,
+                ),
+              if (_index == 0 && receiptScanAvailable)
+                IconButton(
+                  icon: const Icon(Icons.receipt_long),
+                  tooltip: t('rc_tooltip'),
+                  onPressed: _scanReceipt,
+                ),
               _syncIcon(p),
               PopupMenuButton<String>(
                 onSelected: _menu,

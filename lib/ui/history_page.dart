@@ -8,7 +8,7 @@ import 'section_card.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
-/// Onglet « היסטוריה » : tous les achats, groupés par mois.
+/// "היסטוריה" tab: all purchases, grouped by month.
 class HistoryPage extends StatefulWidget {
   const HistoryPage({super.key, required this.store});
   final ShopStore store;
