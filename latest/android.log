@@ -1,0 +1,334 @@
+Flutter 3.50.1 • channel stable • https://github.com/flutter/flutter.git
+Framework • revision ae9b586f34 (2 weeks ago) • 2026-11-18 17:01:07 -0800
+Engine • hash 51379e6df48ea8ee7205623b90fe66491cad8df3 (revision 4d35714800) (14 days ago) • 2026-11-18 01:50:07.000Z
+Tools • Dart 3.14.0 • DevTools 2.61.0
+################ flutter create
+Recreating project ....
+  .idea/libraries/Dart_SDK.xml (created)
+  .idea/libraries/KotlinJavaRuntime.xml (created)
+  .idea/runConfigurations/main_dart.xml (created)
+  .idea/modules.xml (created)
+  .idea/workspace.xml (created)
+  android/gradle/wrapper/gradle-wrapper.properties (created)
+  android/gradle.properties (created)
+  android/settings.gradle.kts (created)
+  android/.gitignore (created)
+  android/app/src/profile/AndroidManifest.xml (created)
+  android/app/src/main/res/drawable-v21/launch_background.xml (created)
+  android/app/src/main/res/mipmap-xhdpi/ic_launcher.png (created)
+  android/app/src/main/res/values-night/styles.xml (created)
+  android/app/src/main/res/drawable/launch_background.xml (created)
+  android/app/src/main/res/mipmap-hdpi/ic_launcher.png (created)
+  android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png (created)
+  android/app/src/main/res/mipmap-mdpi/ic_launcher.png (created)
+  android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png (created)
+  android/app/src/main/res/values/styles.xml (created)
+  android/app/src/main/AndroidManifest.xml (created)
+  android/app/src/debug/AndroidManifest.xml (created)
+  courses_mobile.iml (created)
+  android/build.gradle.kts (created)
+  android/courses_mobile_android.iml (created)
+  android/app/build.gradle.kts (created)
+  android/app/src/main/kotlin/com/example/courses_mobile/MainActivity.kt (created)
+  analysis_options.yaml (created)
+  test/widget_test.dart (created)
+Got dependencies.
+Wrote 31 files.
+
+All done!
+You can find general documentation for Flutter at: https://docs.flutter.dev/
+Detailed API documentation is available at: https://api.flutter.dev/
+If you prefer video documentation, consider: https://www.youtube.com/c/flutterdev
+
+In order to run your application, type:
+
+  $ flutter run
+
+Your application code is in ./lib/main.dart.
+
+################ pub get
+Resolving dependencies...
+Downloading packages...
+  cli_util 0.4.2 (0.6.2 available)
+  cross_file 0.3.5+5 (0.4.0 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  test_api 0.7.14 (0.7.15 available)
+  vector_math 2.4.3 (2.4.4 available)
+Got dependencies!
+5 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+################ patch android
+no signing key (ci/key.properties): debug signing
+lintVital disabled in build.gradle.kts
+################ icons
+  ════════════════════════════════════════════
+     FLUTTER LAUNCHER ICONS (v0.14.4)                               
+  ════════════════════════════════════════════
+  
+• Creating default icons Android
+• Creating adaptive icons Android
+• Overwriting the default Android launcher icon with a new icon
+• No colors.xml file found in your Android project
+• Creating colors.xml file and adding it to your Android project
+• Creating mipmap xml file Android
+No platform provided
+
+✓ Successfully generated launcher icons
+################ analyze
+Analyzing Kniyot-labayit-public...                              
+
+   info • Angle brackets will be interpreted as HTML. Try using backticks around the content with angle brackets, or try replacing `<` with `&lt;` and `>` with `&gt;` • lib/config.dart:21:41 • unintended_html_in_doc_comment
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/main.dart:3:1 • deprecated_member_use
+   info • 'GlobalMaterialLocalizations' is deprecated and shouldn't be used. Use GlobalMaterialLocalizations from package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/main.dart:47:9 • deprecated_member_use
+   info • 'GlobalCupertinoLocalizations' is deprecated and shouldn't be used. Use GlobalCupertinoLocalizations from package:cupertino_ui/cupertino_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/main.dart:49:9 • deprecated_member_use
+   info • The import of 'dart:typed_data' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/foundation.dart'. Try removing the import directive • lib/product_ai.dart:7:8 • unnecessary_import
+   info • The import of 'dart:typed_data' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/foundation.dart'. Try removing the import directive • lib/receipt_ai.dart:11:8 • unnecessary_import
+   info • Unnecessary escape in string literal. Remove the '\' escape • lib/receipt_ai.dart:99:48 • unnecessary_string_escapes
+   info • Angle brackets will be interpreted as HTML. Try using backticks around the content with angle brackets, or try replacing `<` with `&lt;` and `>` with `&gt;` • lib/store.dart:18:22 • unintended_html_in_doc_comment
+   info • Angle brackets will be interpreted as HTML. Try using backticks around the content with angle brackets, or try replacing `<` with `&lt;` and `>` with `&gt;` • lib/store.dart:18:27 • unintended_html_in_doc_comment
+   info • Angle brackets will be interpreted as HTML. Try using backticks around the content with angle brackets, or try replacing `<` with `&lt;` and `>` with `&gt;` • lib/store.dart:22:18 • unintended_html_in_doc_comment
+   info • Angle brackets will be interpreted as HTML. Try using backticks around the content with angle brackets, or try replacing `<` with `&lt;` and `>` with `&gt;` • lib/store.dart:22:28 • unintended_html_in_doc_comment
+   info • The import of 'dart:typed_data' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/foundation.dart'. Try removing the import directive • lib/store.dart:38:8 • unnecessary_import
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/ui/auto_field.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/ui/bought_page.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/ui/history_page.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/ui/icons.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/ui/list_page.dart:3:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/ui/login_page.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/ui/photo.dart:3:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/ui/photo_list_page.dart:3:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/ui/receipt_page.dart:3:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/ui/section_card.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/ui/sections_page.dart:1:1 • deprecated_member_use
+   info • 'onReorder' is deprecated and shouldn't be used. Use the onReorderItem callback instead. The onReorderItem callback adjusts the newIndex parameter for a removed item at the oldIndex. This feature was deprecated after v3.41.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/ui/sections_page.dart:195:17 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/ui/shell.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/ui/theme.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/ui/widgets.dart:3:1 • deprecated_member_use
+
+27 issues found. (ran in 5.8s)
+################ tests
+
+::group::✅ Passing tests
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/receipt_test.dart: addReceipt each line becomes a bought product, with history, date and store
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/receipt_test.dart: addReceipt a single budget line per receipt in "קניות", no line per product
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/receipt_test.dart: addReceipt receipt without a store: note "קבלה"
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/receipt_test.dart: addReceipt lines without a name ignored
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/receipt_test.dart: addReceipt without a "קניות" category in the budget: products and history, no budget line
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/receipt_test.dart: addReceipt the list product designated by listProductId is checked off, not recreated
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/receipt_test.dart: addReceipt listProductId unknown, not a product, already bought or duplicated: a new product
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/receipt_test.dart: addReceipt store added to the shared list, without duplicates
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/receipt_test.dart: addReceipt store already in the list (from the budget): no duplicate
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/receipt_test.dart: addReceipt category named after the store: the whole receipt goes there
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/receipt_test.dart: addReceipt section not sent to the budget: its lines are excluded from the amount
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/receipt_test.dart: addReceipt everything excluded from the budget: no budget line
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/receipt_test.dart: addReceipt section linked to another category: one line per category
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/receipt_test.dart: addReceipt an amount entered by hand in the cell becomes a line before the receipt's one (rule 7)
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/receipt_test.dart: addReceipt the entered amount is carried over only once (2nd receipt of the same month)
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/receipt_test.dart: editing a receipt product updateProduct (price) updates the receipt amount and the history
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/receipt_test.dart: editing a receipt product undoBought: amount reduced, product back in the list, history removed
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/receipt_test.dart: editing a receipt product restore: the receipt amount and the history stay
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/receipt_test.dart: editing a receipt product unknown budget fields kept; no updatedAt in the outbox
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/receipt_test.dart: undoReceipt created products deleted, list products restored, history and budget removed
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/receipt_test.dart: undoReceipt unknown receipt or document of another type: no effect
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/receipt_test.dart: parseScan valid receipt: price as a number or as text -> agorot
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/receipt_test.dart: parseScan unknown section: fallback section and doubtful line
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/receipt_test.dart: parseScan falls back to the last section if "שונות" no longer exists
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/receipt_test.dart: parseScan listProductId absent from the to-buy list: null
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/receipt_test.dart: parseScan invalid date: empty; total 0: null
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/receipt_test.dart: parseScan response that is not an object: ReceiptScanError
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/receipt_test.dart: parseScan the result of parseScan feeds addReceipt
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/receipt_test.dart: matchStore name read longer than the known store
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/receipt_test.dart: matchStore exact match (quotes and spaces ignored)
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/receipt_test.dart: matchStore unknown store: the name read, without surrounding spaces
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/receipt_test.dart: matchStore several matches: the longest
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: sections default sections created only once
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: sections no default sections if all were deleted (deleted documents)
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: sections add: name cleaned, order after the last one, outbox
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: sections add in a store without a section: order 0
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: sections rename, icon, budget category
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: sections reorder
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: sections deletion with moving of the products (list and נקנו)
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: sections deletion without moving: products deleted
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: produits add and products per section, sorted by creation date
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: produits orphan product: appears in the first section
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: produits markBought: trash with the purchase date
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: produits נקנו: most recent first
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: produits updateProduct in the list
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: produits restore: back blank in the list (name, section and photo kept)
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: produits deleteProduct and undelete
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: produits memories: latest known information by name
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: produits stores: from most to least frequent
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: link with the budget purchase with a price: items/shop_<id> documents
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: link with the budget without a store: the note is the name; explicit purchase date
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: link with the budget without a price: no purchase in the budget
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: link with the budget zero price: no purchase
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: link with the budget section with empty budgetCat: no purchase
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: link with the budget section linked to another category
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: link with the budget chosen category does not exist: back to "קניות"
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: link with the budget no "קניות" category in the budget: no purchase
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: link with the budget shoppingCategory: found by name even if the id differs
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: link with the budget shoppingCategory: falls back to def_exp_05 if no name matches
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: link with the budget shoppingCategory: ignores deleted categories
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: link with the budget budgetCategories: non-archived expenses, sorted
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: link with the budget undoBought: the budget purchase is marked deleted
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: link with the budget restore then new purchase: both expenses stay in the budget
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: link with the budget updateProduct on a bought product updates the purchase
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: link with the budget updateProduct: boughtAt ignored for a product in the list
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: link with the budget deleteProduct keeps the budget purchase
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: link with the budget _prepareBudget: amount already entered by hand carried over as a line
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: link with the budget _prepareBudget: nothing if the budget already has lines for this month and category
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: link with the budget _prepareBudget: nothing for another month, empty or deleted entry
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: category named after the store a purchase at "אושר עד" goes into the budget category "אושר עד"
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: category named after the store store without a category: קניות; section without budget: nothing
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: category named after the store changing the store in נקנו changes the category
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: budget stores stores() merges the products and the store field of the budget purchases
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: shared store list stores(): shared list first (order), then the others by usage
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: shared store list store removed from the list in the budget: no longer suggested, even if it was used
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: shared store list a store typed at the time of purchase is added to the shared list
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: historique every purchase is kept, even after "להחזיר לרשימה" and deletion
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: historique editing the purchase updates its line; "ביטול" removes it
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: historique deleting a history line does not touch the budget
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: shared contract an edited purchase keeps the fields added by the budget
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: photos add, read, replace and delete the photo
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: photos shared photo: not deleted while another product uses it; memory
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: synchronisation locale applyRemote ignored while a local write is waiting; acknowledge
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/store_test.dart: synchronisation locale onLocalWrite called on every modification
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/sync_test.dart: first device: default sections created only once
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/sync_test.dart: second device: receives the sections without duplicates
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/sync_test.dart: section deleted on A: B does not recreate sections
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/sync_test.dart: product added on A appears on B
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/sync_test.dart: purchase marked on B: items/shop_<id>_<n> sent to the remote, A receives it
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/sync_test.dart: the sync never creates budget categories
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/sync_test.dart: budget without categories: no category created, purchase not sent
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/sync_test.dart: amount entered by hand in the budget: carried over then cell emptied on the remote
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/sync_test.dart: without Internet: the outbox is kept, sent when back online
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/sync_test.dart: first start offline: no sections created before the server has been read
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/product_ai_test.dart: parseProducts names cleaned, empty names ignored
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/product_ai_test.dart: parseProducts valid section kept, not uncertain by default
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/product_ai_test.dart: parseProducts uncertain true kept even with a valid section
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/product_ai_test.dart: parseProducts unknown section -> falls back to shop_sec_other and uncertain
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/product_ai_test.dart: parseProducts falls back to the last section if shop_sec_other is absent
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/product_ai_test.dart: parseProducts box [100,200,500,600] -> (0.1,0.2,0.5,0.6)
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/product_ai_test.dart: parseProducts box with decimal values accepted
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/product_ai_test.dart: parseProducts box invalides -> null
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/product_ai_test.dart: parseProducts values > 1000 brought down to 1, negative ones to 0
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/product_ai_test.dart: parseProducts alreadyInList kept only if the id of a product to buy
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/product_ai_test.dart: parseProducts quantity always empty (written by the user), even if the AI returns one
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/product_ai_test.dart: parseProducts non-Map entries ignored, products absent -> empty list
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/product_ai_test.dart: parseProducts JSON that is not an object -> ReceiptScanError
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/product_ai_test.dart: cropProductPhotoSync cropping: smaller than the original and <= 480 px
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/product_ai_test.dart: cropProductPhotoSync cropping keeps the approximate aspect ratio of the area
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/product_ai_test.dart: cropProductPhotoSync box null: whole photo downsized to <= 480
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/product_ai_test.dart: cropProductPhotoSync portrait photo: height limited to 480
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/product_ai_test.dart: cropProductPhotoSync small photo without box: size unchanged
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/product_ai_test.dart: cropProductPhotoSync tiny box: valid JPEG anyway
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/product_ai_test.dart: cropProductPhotoSync bytes that are not an image: returned as is
+✅ /home/runner/work/Kniyot-labayit-public/Kniyot-labayit-public/test/product_ai_test.dart: scanProducts without Gemini key: ReceiptScanError "key"
+::endgroup::
+
+🎉 115 tests passed.
+################ build apk
+Running Gradle task 'assembleRelease'...                        
+Loading package information...                                                  
+Loading local repository...                                                     
+[                                       ] 3% Loading local repository...        
+[                                       ] 3% Fetch remote repository...         
+[=                                      ] 3% Fetch remote repository...         
+[=                                      ] 4% Fetch remote repository...         
+[=                                      ] 5% Fetch remote repository...         
+[==                                     ] 5% Fetch remote repository...         
+[==                                     ] 6% Fetch remote repository...         
+[==                                     ] 7% Fetch remote repository...         
+[==                                     ] 7% Computing updates...               
+[===                                    ] 8% Computing updates...               
+[===                                    ] 10% Computing updates...              
+[===                                    ] 10% Installing NDK (Side by side) 28.2
+[===                                    ] 10% Downloading android-ndk-r28c-linux
+[====                                   ] 10% Downloading android-ndk-r28c-linux
+[====                                   ] 11% Downloading android-ndk-r28c-linux
+[====                                   ] 12% Downloading android-ndk-r28c-linux
+[=====                                  ] 13% Downloading android-ndk-r28c-linux
+[=====                                  ] 14% Downloading android-ndk-r28c-linux
+[=====                                  ] 15% Downloading android-ndk-r28c-linux
+[======                                 ] 15% Downloading android-ndk-r28c-linux
+[======                                 ] 16% Downloading android-ndk-r28c-linux
+[======                                 ] 17% Downloading android-ndk-r28c-linux
+[=======                                ] 18% Downloading android-ndk-r28c-linux
+[=======                                ] 19% Downloading android-ndk-r28c-linux
+[=======                                ] 20% Downloading android-ndk-r28c-linux
+[========                               ] 20% Downloading android-ndk-r28c-linux
+[========                               ] 21% Downloading android-ndk-r28c-linux
+[========                               ] 22% Downloading android-ndk-r28c-linux
+[=========                              ] 23% Downloading android-ndk-r28c-linux
+[=========                              ] 24% Downloading android-ndk-r28c-linux
+[=========                              ] 25% Downloading android-ndk-r28c-linux
+[==========                             ] 25% Downloading android-ndk-r28c-linux
+[==========                             ] 26% Downloading android-ndk-r28c-linux
+[==========                             ] 27% Downloading android-ndk-r28c-linux
+[===========                            ] 28% Downloading android-ndk-r28c-linux
+[===========                            ] 29% Downloading android-ndk-r28c-linux
+[===========                            ] 30% Downloading android-ndk-r28c-linux
+[============                           ] 30% Downloading android-ndk-r28c-linux
+[============                           ] 31% Downloading android-ndk-r28c-linux
+[============                           ] 32% Downloading android-ndk-r28c-linux
+[============                           ] 33% Downloading android-ndk-r28c-linux
+[============                           ] 33% Unzipping...                      
+[============                           ] 33% Unzipping... android-ndk-r28c/    
+[============                           ] 33% Unzipping... android-ndk-r28c/READ
+[=============                          ] 33% Unzipping... android-ndk-r28c/READ
+[=============                          ] 33% Unzipping... android-ndk-r28c/meta
+[=============                          ] 33% Unzipping... android-ndk-r28c/shad
+[=============                          ] 33% Unzipping... android-ndk-r28c/ndk-
+[=============                          ] 33% Unzipping... android-ndk-r28c/wrap
+[=============                          ] 33% Unzipping... android-ndk-r28c/ndk-
+[=============                          ] 33% Unzipping... android-ndk-r28c/tool
+[=============                          ] 34% Unzipping... android-ndk-r28c/tool
+[=============                          ] 35% Unzipping... android-ndk-r28c/tool
+[==============                         ] 35% Unzipping... android-ndk-r28c/tool
+[==============                         ] 36% Unzipping... android-ndk-r28c/tool
+[==============                         ] 37% Unzipping... android-ndk-r28c/tool
+[===============                        ] 38% Unzipping... android-ndk-r28c/tool
+[===============                        ] 39% Unzipping... android-ndk-r28c/tool
+[===============                        ] 40% Unzipping... android-ndk-r28c/tool
+[================                       ] 40% Unzipping... android-ndk-r28c/tool
+[================                       ] 41% Unzipping... android-ndk-r28c/tool
+[================                       ] 42% Unzipping... android-ndk-r28c/tool
+[=================                      ] 43% Unzipping... android-ndk-r28c/tool
+[=================                      ] 44% Unzipping... android-ndk-r28c/tool
+[=================                      ] 45% Unzipping... android-ndk-r28c/tool
+[==================                     ] 45% Unzipping... android-ndk-r28c/tool
+[==================                     ] 46% Unzipping... android-ndk-r28c/tool
+[==================                     ] 47% Unzipping... android-ndk-r28c/tool
+[===================                    ] 48% Unzipping... android-ndk-r28c/tool
+[===================                    ] 49% Unzipping... android-ndk-r28c/tool
+[===================                    ] 50% Unzipping... android-ndk-r28c/tool
+[====================                   ] 50% Unzipping... android-ndk-r28c/tool
+[====================                   ] 51% Unzipping... android-ndk-r28c/tool
+[====================                   ] 52% Unzipping... android-ndk-r28c/tool
+[=====================                  ] 53% Unzipping... android-ndk-r28c/tool
+[=====================                  ] 54% Unzipping... android-ndk-r28c/tool
+[=====================                  ] 54% Unzipping... android-ndk-r28c/buil
+[=====================                  ] 54% Unzipping... android-ndk-r28c/sour
+[=====================                  ] 54% Unzipping... android-ndk-r28c/NOTI
+[=====================                  ] 54% Unzipping... android-ndk-r28c/ndk-
+[=====================                  ] 54% Unzipping... android-ndk-r28c/NOTI
+[=====================                  ] 54% Unzipping... android-ndk-r28c/pyth
+[=====================                  ] 54% Unzipping... android-ndk-r28c/preb
+[=====================                  ] 54% Unzipping... android-ndk-r28c/ndk-
+[=====================                  ] 54% Unzipping... android-ndk-r28c/sour
+[=====================                  ] 54% Unzipping... android-ndk-r28c/simp
+[=====================                  ] 55% Unzipping... android-ndk-r28c/simp
+[=====================                  ] 55% Unzipping... android-ndk-r28c/CHAN
+[=======================================] 100% Unzipping... android-ndk-r28c/CHA
+
+Font asset "MaterialIcons-Regular.otf" was tree-shaken, reducing it from 1645184 to 9496 bytes (99.4% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
+Caught exception: Already watching path: /opt/hostedtoolcache/flutter/stable-3.50.1-x64/flutter/packages/flutter_tools/gradle
+Checking the license for package CMake 3.22.1 in /usr/local/lib/android/sdk/licenses
+License for package CMake 3.22.1 accepted.
+Preparing "Install CMake 3.22.1 v.3.22.1".
+"Install CMake 3.22.1 v.3.22.1" ready.
+Installing CMake 3.22.1 in /usr/local/lib/android/sdk/cmake/3.22.1
+"Install CMake 3.22.1 v.3.22.1" complete.
+"Install CMake 3.22.1 v.3.22.1" finished.
+Running Gradle task 'assembleRelease'...                          189.2s
+✓ Built build/app/outputs/flutter-apk/app-release.apk (59.3MB)

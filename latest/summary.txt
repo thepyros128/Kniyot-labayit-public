@@ -1,0 +1,7 @@
+OK   flutter create
+OK   pub get
+OK   patch android
+OK   icons
+OK   analyze
+OK   tests
+OK   build apk
