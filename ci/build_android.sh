@@ -14,7 +14,7 @@ step() {
   if "$@" >> "$LOG" 2>&1; then echo "OK   $name" >> "$SUM"; else echo "FAIL $name" >> "$SUM"; FAILED=1; fi
 }
 flutter --version >> "$LOG" 2>&1
-step "flutter create" flutter create --platforms=android --org com.nihoul --project-name courses_mobile .
+step "flutter create" flutter create --platforms=android --org com.example --project-name courses_mobile .
 rm -f test/widget_test.dart
 step "pub get" flutter pub get
 step "patch android" python3 tool/patch_android.py

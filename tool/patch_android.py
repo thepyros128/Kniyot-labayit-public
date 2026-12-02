@@ -21,7 +21,7 @@ manifest.write_text(m, encoding="utf-8")
 for gradle in (android / "app" / "build.gradle.kts", android / "app" / "build.gradle"):
     if gradle.exists():
         g = gradle.read_text(encoding="utf-8")
-        new_id = "com.nihoul.courses"
+        new_id = "com.example.kniyot"
         g = re.sub(r'applicationId\s*=?\s*"[^"]+"',
                    (f'applicationId = "{new_id}"' if gradle.suffix == ".kts" else f'applicationId "{new_id}"'), g)
         gradle.write_text(g, encoding="utf-8")
