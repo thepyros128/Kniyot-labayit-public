@@ -16,6 +16,9 @@ if OFFLINE:
     m = re.sub(r'\s*<uses-permission android:name="android.permission.INTERNET"\s*/>', "", m)
 elif "android.permission.INTERNET" not in m:
     m = m.replace("<application", '<uses-permission android:name="android.permission.INTERNET"/>\n    <application', 1)
+# Sécurité : pas de sauvegarde Android/Google des données de l'app (jeton de connexion compris)
+if "android:allowBackup" not in m:
+    m = m.replace("<application", '<application android:allowBackup="false" android:fullBackupContent="false"', 1)
 manifest.write_text(m, encoding="utf-8")
 
 for gradle in (android / "app" / "build.gradle.kts", android / "app" / "build.gradle"):
