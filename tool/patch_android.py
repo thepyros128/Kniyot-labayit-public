@@ -16,10 +16,19 @@ if OFFLINE:
     m = re.sub(r'\s*<uses-permission android:name="android.permission.INTERNET"\s*/>', "", m)
 elif "android.permission.INTERNET" not in m:
     m = m.replace("<application", '<uses-permission android:name="android.permission.INTERNET"/>\n    <application', 1)
-# Sécurité : pas de sauvegarde Android/Google des données de l'app (jeton de connexion compris)
+# Security: no Android/Google backup of the app data (sign-in token included), and on
+# Android 12+ no copy of the data to another phone either (cloud backup and device transfer).
 if "android:allowBackup" not in m:
-    m = m.replace("<application", '<application android:allowBackup="false" android:fullBackupContent="false"', 1)
+    m = m.replace("<application", '<application android:allowBackup="false" android:fullBackupContent="false"'
+                  ' android:dataExtractionRules="@xml/data_extraction_rules"', 1)
 manifest.write_text(m, encoding="utf-8")
+rules_dir = android / "app" / "src" / "main" / "res" / "xml"
+rules_dir.mkdir(parents=True, exist_ok=True)
+_domains = "".join(f'<exclude domain="{d}" path="."/>' for d in ("root", "file", "database", "sharedpref", "external"))
+(rules_dir / "data_extraction_rules.xml").write_text(
+    '<?xml version="1.0" encoding="utf-8"?>\n<data-extraction-rules>'
+    f"<cloud-backup>{_domains}</cloud-backup><device-transfer>{_domains}</device-transfer>"
+    "</data-extraction-rules>\n", encoding="utf-8")
 
 for gradle in (android / "app" / "build.gradle.kts", android / "app" / "build.gradle"):
     if gradle.exists():
