@@ -24,7 +24,10 @@ class FoundProduct {
   final bool uncertain;
   /// This product is already in the "to buy" list (id), to avoid a duplicate.
   final String? alreadyInList;
-  const FoundProduct(this.name, this.qty, this.sectionId, this.box, this.uncertain, this.alreadyInList);
+  /// Why the AI is unsure (short sentence in Hebrew), '' otherwise.
+  final String reason;
+  const FoundProduct(this.name, this.qty, this.sectionId, this.box, this.uncertain, this.alreadyInList,
+      {this.reason = ''});
 }
 
 String _prompt(List<Section> sections, List<Product> toBuy, List<String> known) {
@@ -44,6 +47,7 @@ $secs
 - alreadyInList: if this product is already in the shopping list below, its id, otherwise '':
 $list
 - uncertain: true if the product is hard to recognise or if the section is doubtful
+- reason: if uncertain is true, explain in one short sentence IN HEBREW what is doubtful and what the user should check (e.g. « המותג לא נראה בבירור – אולי שמן קנולה ואולי שמן חמניות »), otherwise ''
 ''';
 }
 
@@ -60,6 +64,7 @@ Map<String, dynamic> _schema(List<Section> sections) => {
               'box': {'type': 'ARRAY', 'items': {'type': 'NUMBER'}},
               'alreadyInList': {'type': 'STRING'},
               'uncertain': {'type': 'BOOLEAN'},
+              'reason': {'type': 'STRING'},
             },
             'required': ['name', 'sectionId'],
           },
@@ -96,9 +101,16 @@ List<FoundProduct> parseProducts(String json, List<Section> sections, List<Produ
       box,
       it['uncertain'] == true || !secIds.contains(sec),
       listIds.contains(already) ? already : null,
+      reason: _reason(it['reason'], secIds.contains(sec)),
     ));
   }
   return out;
+}
+
+String _reason(Object? r, bool sectionOk) {
+  final s = (r ?? '').toString().trim();
+  if (s.isNotEmpty) return s;
+  return sectionOk ? '' : 'לא ברור לאיזה מדור המוצר שייך – כדאי לבחור מדור.';
 }
 
 /// Recognises the products in a photo (already prepared by [prepareReceiptImage]).

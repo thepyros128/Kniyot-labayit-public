@@ -2,7 +2,7 @@
 library;
 
 const appName = 'קניות לבית';
-const appVersion = '1.6.1';
+const appVersion = '1.6.3';
 
 /// Sections created at the start (fixed ids, so no duplicates between
 /// devices; all can be renamed). (id, name, icon)
@@ -168,6 +168,10 @@ const kTexts = <String, String>{
   'rc_qty': 'כמות',
   'rc_price': 'מחיר',
   'rc_check': 'כדאי לבדוק',
+  'ai_why': 'למה?',
+  'ai_why_generic': 'הבינה המלאכותית לא בטוחה בשם או במדור של המוצר. כדאי לבדוק ולתקן אם צריך.',
+  'ai_tip_product': 'אפשר לתקן את השם, לבחור מדור אחר, או לצלם שוב מקרוב אם התווית לא קריאה.',
+  'ai_tip_receipt': 'אפשר לתקן את השם, את המחיר או את המדור.',
   'rc_delete_line': 'מחיקת שורה',
   'rc_add_line': 'הוספת שורה',
   'rc_from_list': 'מהרשימה: {n}',

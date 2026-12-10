@@ -26,3 +26,7 @@ google-services.json
 *.env
 ci/gemini.key
 *.key
+
+# Python bytecode
+__pycache__/
+*.pyc

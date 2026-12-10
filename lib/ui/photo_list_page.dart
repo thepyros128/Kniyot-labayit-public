@@ -14,7 +14,7 @@ import 'widgets.dart';
 
 /// A recognised product, being verified.
 class _Item {
-  _Item({required String name, required String qty, required this.sectionId, required this.thumb, required this.uncertain, this.already})
+  _Item({required String name, required String qty, required this.sectionId, required this.thumb, required this.uncertain, this.reason = '', this.already})
       : name = TextEditingController(text: name),
         qty = TextEditingController(text: qty),
         include = already == null;
@@ -22,6 +22,7 @@ class _Item {
   final TextEditingController qty;
   final Uint8List thumb;
   final bool uncertain;
+  final String reason;
   final String? already;
   String sectionId;
   bool include;
@@ -98,6 +99,7 @@ class _PhotoListPageState extends State<PhotoListPage> {
           sectionId: secIds.contains(p.sectionId) ? p.sectionId : (secs.isEmpty ? '' : secs.last.id),
           thumb: thumbs[i],
           uncertain: p.uncertain,
+          reason: p.reason,
           already: p.alreadyInList,
         ));
       }
@@ -214,6 +216,21 @@ class _PhotoListPageState extends State<PhotoListPage> {
     );
   }
 
+  void _showWhy(String reason) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: HText(t('rc_check')),
+        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          HText(reason.isEmpty ? t('ai_why_generic') : reason),
+          const SizedBox(height: 10),
+          HText(t('ai_tip_product'), style: const TextStyle(fontSize: 13)),
+        ]),
+        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(t('ok')))],
+      ),
+    );
+  }
+
   Widget _itemCard(_Item it) {
     final p = pal(context);
     final secs = store.sections();
@@ -230,12 +247,11 @@ class _PhotoListPageState extends State<PhotoListPage> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Row(children: [
                 if (it.uncertain)
-                  Tooltip(
-                    message: t('rc_check'),
-                    child: const Padding(
-                      padding: EdgeInsetsDirectional.only(end: 6),
-                      child: Icon(Icons.warning_amber_rounded, color: Colors.amber),
-                    ),
+                  IconButton(
+                    tooltip: t('ai_why'),
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () => _showWhy(it.reason),
+                    icon: const Icon(Icons.warning_amber_rounded, color: Colors.amber),
                   ),
                 Expanded(
                   child: TextField(

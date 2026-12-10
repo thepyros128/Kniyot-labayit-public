@@ -34,7 +34,10 @@ class ScanLine {
   final String sectionId;
   final String? listProductId;
   final bool uncertain;
-  const ScanLine(this.name, this.qty, this.agorot, this.sectionId, this.listProductId, this.uncertain);
+  /// Why the AI is unsure (short sentence in Hebrew), '' otherwise.
+  final String reason;
+  const ScanLine(this.name, this.qty, this.agorot, this.sectionId, this.listProductId, this.uncertain,
+      {this.reason = ''});
 }
 
 class ReceiptScan {
@@ -103,6 +106,7 @@ $secs
   - listProductId: if this product clearly matches one of these products of the shopping list, its id, otherwise '':
 $list
   - uncertain: true if the line is hard to read or if the classification is doubtful
+  - reason: if uncertain is true, explain in one short sentence IN HEBREW what is doubtful and what the user should check (e.g. « המחיר מטושטש בקבלה – כדאי לבדוק את הסכום », « שם המוצר מקוצר – ייתכן שזה ... »), otherwise ''
 Never include payment, card, VAT, total or change lines. The sum of the price values must equal the total paid.
 ''';
 }
@@ -124,6 +128,7 @@ Map<String, dynamic> _schema(List<Section> sections) => {
               'sectionId': {'type': 'STRING', 'enum': [for (final s in sections) s.id]},
               'listProductId': {'type': 'STRING'},
               'uncertain': {'type': 'BOOLEAN'},
+              'reason': {'type': 'STRING'},
             },
             'required': ['name', 'price', 'sectionId'],
           },
@@ -163,6 +168,9 @@ ReceiptScan parseScan(String json, List<Section> sections, List<Product> toBuy) 
       secIds.contains(sec) ? sec : fallback,
       listIds.contains(lp) ? lp : null,
       it['uncertain'] == true || !secIds.contains(sec),
+      reason: (it['reason'] ?? '').toString().trim().isNotEmpty
+          ? (it['reason'] ?? '').toString().trim()
+          : (secIds.contains(sec) ? '' : 'לא ברור לאיזה מדור המוצר שייך – כדאי לבחור מדור.'),
     ));
   }
   var date = (data['date'] ?? '').toString().trim();

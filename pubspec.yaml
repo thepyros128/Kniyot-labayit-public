@@ -1,7 +1,7 @@
 name: courses_mobile
 description: "קניות לבית — synced household shopping list, linked to the budget."
 publish_to: 'none'
-version: 1.6.2+1
+version: 1.6.3+1
 
 environment:
   sdk: ">=3.4.0 <4.0.0"

@@ -181,6 +181,37 @@ void main() {
             reason: j);
       }
     });
+
+    test('reason: trimmed and kept', () {
+      final r = parse([
+        {'name': 'שמן', 'sectionId': 'shop_sec_food', 'uncertain': true, 'reason': '  המותג לא ברור  '},
+      ]);
+      expect(r.single.reason, 'המותג לא ברור');
+    });
+
+    test('reason absent with a valid section: empty', () {
+      final r = parse([
+        {'name': 'חלב', 'sectionId': 'shop_sec_food'},
+      ]);
+      expect(r.single.reason, '');
+      expect(r.single.uncertain, isFalse);
+    });
+
+    test('unknown section without reason: non-empty Hebrew reason', () {
+      final r = parse([
+        {'name': 'חלב', 'sectionId': 'zzz'},
+      ]);
+      expect(r.single.reason, isNotEmpty);
+      expect(r.single.uncertain, isTrue);
+    });
+
+    test('reason provided is kept even if the section is unknown', () {
+      final r = parse([
+        {'name': 'חלב', 'sectionId': 'zzz', 'reason': ' בדיקה '},
+      ]);
+      expect(r.single.reason, 'בדיקה');
+      expect(r.single.uncertain, isTrue);
+    });
   });
 
   group('cropProductPhotoSync', () {

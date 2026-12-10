@@ -503,6 +503,35 @@ void main() {
       expect(r.lines.single.uncertain, isTrue);
     });
 
+    ScanLine oneLine(Map<String, dynamic> item) => parseScan(
+          json({'store': 'x', 'date': '', 'total': 1, 'items': [item]}),
+          secs,
+          s.products(),
+        ).lines.single;
+
+    test('reason: trimmed and kept', () {
+      final l = oneLine({'name': 'א', 'price': 1, 'sectionId': food, 'uncertain': true, 'reason': '  המחיר מטושטש  '});
+      expect(l.reason, 'המחיר מטושטש');
+    });
+
+    test('reason absent with a valid section: empty', () {
+      final l = oneLine({'name': 'א', 'price': 1, 'sectionId': food});
+      expect(l.reason, '');
+      expect(l.uncertain, isFalse);
+    });
+
+    test('unknown section without reason: non-empty reason', () {
+      final l = oneLine({'name': 'א', 'price': 1, 'sectionId': 'zzz'});
+      expect(l.reason, isNotEmpty);
+      expect(l.uncertain, isTrue);
+    });
+
+    test('reason provided is kept even if the section is unknown', () {
+      final l = oneLine({'name': 'א', 'price': 1, 'sectionId': 'zzz', 'reason': ' בדיקה '});
+      expect(l.reason, 'בדיקה');
+      expect(l.uncertain, isTrue);
+    });
+
     test('listProductId absent from the to-buy list: null', () {
       final r = parseScan(
         json({
